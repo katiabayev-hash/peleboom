@@ -7,6 +7,7 @@ FB.BootScene = class extends Phaser.Scene {
     FB.text(this, w / 2, h / 2, 'פלאבום', 80, FB.hex(FB.C.yellow));
     this.load.on('progress', function (p) { bar.width = 800 * p; });
     this.load.image('shaalooli', 'assets/img/shaalooli.png');
+    ['body', 'armL', 'armR', 'antL', 'antR'].forEach(function (k) { this.load.image('sh_' + k, 'assets/img/sh_' + k + '.png'); }, this);   // puppet layers (dance)
     this.load.image('logo', 'assets/img/logo.png');
     this.load.image('banner_world', 'assets/img/banner_world.jpg');
     this.load.image('turtle', 'assets/img/turtle.png');

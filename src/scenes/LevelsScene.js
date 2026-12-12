@@ -10,10 +10,8 @@ FB.LevelsScene = class extends Phaser.Scene {
     if (this.w.episode) FB.text(this, FB.W / 2, 200, 'מבוסס על ' + this.w.episode, 36, '#fff4c2', { fontStyle: '700' });
 
     var pos = [[1500, 560], [960, 430], [420, 560]];
-    var path = this.add.graphics();
-    path.lineStyle(14, 0xffffff, 0.35);
     var curve = new Phaser.Curves.Spline([1500, 560, 1230, 470, 960, 430, 690, 470, 420, 560]);
-    curve.getSpacedPoints(40).forEach(function (pt, i) { if (i % 2 === 0) path.fillStyle(0xffffff, 0.5).fillCircle(pt.x, pt.y, 9); });
+    this.trail(curve);
 
     var start = 0;
     var items = this.w.levels.map(function (lv, i) {
@@ -34,6 +32,50 @@ FB.LevelsScene = class extends Phaser.Scene {
     FB.Remote.set(function (a) {
       if (a === 'BACK') { FB.Audio.sfx('back'); FB.go(self, 'Worlds', { world: self.w.id }); return; }
       self.focus.handle(a);
+    });
+  }
+  // The path between the levels, in the world's own style: paw prints (nature), twinkling stars (space),
+  // bubbles (science), music notes (dance). A soft wave runs along it toward the next level.
+  trail(curve) {
+    var self = this, kind = { nature: 'paw', space: 'star', science: 'bubble', dance: 'note' }[this.w.id] || 'dot';
+    var pts = curve.getSpacedPoints(26), marks = [];
+    pts.forEach(function (pt, i) {
+      if (i === 0 || i === pts.length - 1) return;
+      var near = Math.min.apply(null, [[1500, 560], [960, 430], [420, 560]].map(function (p) { return Math.abs(p[0] - pt.x); }));
+      if (near < 190) return;                                  // hidden under the level cards anyway
+      var nx = pts[Math.min(i + 1, pts.length - 1)], ang = Math.atan2(nx.y - pt.y, nx.x - pt.x);
+      var c = self.add.container(pt.x, pt.y), g = self.add.graphics(); c.add(g);
+      if (kind === 'paw') {                                    // left/right steps walking toward the next level
+        var side = i % 2 ? 1 : -1;
+        c.y += side * 16; c.setRotation(ang + Math.PI / 2);
+        g.fillStyle(0xFFF4D6, 0.9).fillEllipse(0, 6, 26, 22);
+        [[-13, -10], [-4, -16], [5, -16], [14, -10]].forEach(function (t) { g.fillEllipse(t[0], t[1], 9, 11); });
+      } else if (kind === 'star') {
+        var R = i % 3 === 0 ? 17 : 11, p = [];
+        for (var k = 0; k < 10; k++) { var a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? R * 0.42 : R; p.push(new Phaser.Geom.Point(Math.cos(a) * rr, Math.sin(a) * rr)); }
+        g.fillStyle(i % 4 === 0 ? 0xFFE38A : 0xffffff, 1).fillPoints(p, true);
+        c.setBlendMode(Phaser.BlendModes.ADD);
+      } else if (kind === 'bubble') {
+        var br = 8 + (i % 3) * 4;
+        g.fillStyle(0xCFF4FF, 0.25).fillCircle(0, 0, br).lineStyle(3, 0xE8FBFF, 0.9).strokeCircle(0, 0, br);
+        g.fillStyle(0xffffff, 0.9).fillCircle(-br * 0.35, -br * 0.35, br * 0.25);
+      } else if (kind === 'note') {
+        var col = [0xFFD23F, 0xFF6FA8, 0x7FE3FF][i % 3];
+        g.fillStyle(col, 1).fillEllipse(-6, 10, 18, 13).fillRect(1, -18, 4, 28);
+        if (i % 2) g.fillRect(1, -18, 14, 5);
+        c.setAngle(-12);
+      } else g.fillStyle(0xffffff, 0.5).fillCircle(0, 0, 9);
+      c.setAlpha(0.75);
+      marks.push(c);
+    });
+    // a wave of light that walks along the path, start to end, again and again
+    marks.forEach(function (c, i) {
+      var base = { y: c.y, s: c.scale };
+      self.tweens.add({ targets: c, alpha: 1, scale: 1.35, duration: 260, yoyo: true, delay: i * 140, repeat: -1, repeatDelay: marks.length * 140 + 600, ease: 'Sine.easeOut' });
+      if (kind === 'bubble' || kind === 'note')
+        self.tweens.add({ targets: c, y: base.y - 10, duration: 900 + (i % 3) * 200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', delay: i * 90 });
+      if (kind === 'star')
+        self.tweens.add({ targets: c, angle: 360, duration: 6000 + (i % 3) * 1500, repeat: -1 });
     });
   }
   play(it) {

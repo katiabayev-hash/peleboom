@@ -10,6 +10,7 @@ FB.DanceScene = class extends Phaser.Scene {
     this.profile = FB.Save.profile();
     this.band = FB.band(this.profile);
     var B = FB.DANCE_BAND[this.band], song = FB.SONGS[this.lv.song];
+    this.moveList = (FB.DANCE_TEEN_BANDS[this.band] && song.teen) || song.moves;
     this.spb = 60 / B.bpm;
     this.bars = this.makePlan(song, B);
     this.cameras.main.fadeIn(250, 27, 15, 74);
@@ -21,11 +22,10 @@ FB.DanceScene = class extends Phaser.Scene {
     fl.fillStyle(0x000000, 0.25).fillEllipse(620, 1010, 900, 120);
 
     FB.text(this, FB.W / 2, 70, this.lv.name, 52, '#ffffff', { stroke: FB.hex(FB.C.ink), strokeThickness: 10 });
-    // שאלולי (the approved image as is, only moved)
+    // שאלולי as a puppet: the approved image cut into layers (body, two arms, two antennae), design unchanged
     this.base = { x: 620, y: 1000 };
-    this.img = this.add.image(this.base.x, this.base.y, 'shaalooli').setOrigin(0.5, 1);
-    this.s = 680 / this.img.height;
-    this.img.setScale(this.s);
+    this.shadow = this.add.ellipse(this.base.x, this.base.y - 6, 380, 46, 0x000000, 0.3);
+    this.makePuppet(680);
 
     // the move: big label + "do like me"
     this.label = FB.text(this, 1380, 330, '', 104, FB.hex(FB.C.yellow), { stroke: FB.hex(FB.C.ink), strokeThickness: 16, wordWrap: { width: 900, useAdvancedWrap: true } });
@@ -51,7 +51,7 @@ FB.DanceScene = class extends Phaser.Scene {
     var bars = [], n = 0, chorus = 0;
     bars.push({ part: 'intro', say: FB.DANCE_LINES.intro }, { part: 'intro' });
     for (var i = 0; i < B.moves; i++) {
-      var id = song.moves[i % song.moves.length], m = FB.MOVES[id];
+      var id = this.moveList[i % this.moveList.length], m = FB.MOVES[id];
       if (m.anim === 'freeze') {
         bars.push({ part: 'call', move: id, say: m.call }, { part: 'move', move: 'shake', groove: true });
         bars.push({ part: 'freeze', move: id }, { part: 'freeze', move: id });
@@ -69,6 +69,10 @@ FB.DanceScene = class extends Phaser.Scene {
   }
 
   update() {
+    if (this.shadow && this.img) {                    // the shadow shrinks when שאלולי is in the air
+      var up = Math.max(0, this.base.y - this.img.y);
+      this.shadow.setScale(Math.max(0.45, 1 - up / 260), 1).setAlpha(0.3 * Math.max(0.4, 1 - up / 300)).setX(this.img.x);
+    }
     if (this.done) return;
     var b = FB.Music.pos();
     if (b < 0) { if (this.lastBar >= this.bars.length - 1) this.finish(); return; }   // the song has ended
@@ -98,66 +102,165 @@ FB.DanceScene = class extends Phaser.Scene {
     this.dots.forEach(function (d, j) { d.setFillStyle(j === k ? FB.C.yellow : 0xffffff, j === k ? 1 : 0.25).setRadius(j === k ? 38 : 30); });
     this.pulse(k);
     if (bar.part === 'freeze' || bar.part === 'end') return;
+    this.antennae();
     if (bar.part === 'move' && !bar.groove) this.move(FB.MOVES[bar.move].anim, (bar.k || 0) * 4 + k);
     else this.move(bar.part === 'move' ? 'shake' : 'groove', k);
     if (bar.part === 'chorus') this.confetti(8);
   }
 
+  // ---- the puppet ----
+  makePuppet(h) {
+    var self = this, W = 770, H = 908, c = this.add.container(this.base.x, this.base.y);
+    function part(key, px, py) { var im = self.add.image(px - W / 2, py - H, key).setOrigin(px / W, py / H); c.add(im); return im; }
+    this.pup = {
+      antL: part('sh_antL', 200, 203), antR: part('sh_antR', 426, 161),
+      body: part('sh_body', W / 2, H),
+      armL: part('sh_armL', 290, 545), armR: part('sh_armR', 495, 525)
+    };
+    this.s = h / H;
+    c.setScale(this.s);
+    this.img = c;
+  }
+  // arms: degrees UP from the rest pose (negative = down), for the arm on the left and on the right of the screen
+  arms(l, r, ms, ease, yoyo, delay) {
+    var tw = this.tweens, p = this.pup;
+    l = Math.min(l, 45); r = Math.min(r, 35);         // higher than this the hand would cover the face
+    tw.killTweensOf([p.armL, p.armR]);
+    tw.add({ targets: p.armL, angle: l, duration: ms, ease: ease || 'Sine.easeInOut', yoyo: !!yoyo, delay: delay || 0 });
+    tw.add({ targets: p.armR, angle: -r, duration: ms, ease: ease || 'Sine.easeInOut', yoyo: !!yoyo, delay: delay || 0 });
+  }
+  antennae() {                                       // springy antennae that lag behind the beat
+    var p = this.pup, tw = this.tweens;
+    tw.killTweensOf([p.antL, p.antR]);
+    p.antL.angle = -9; p.antR.angle = 9;
+    tw.add({ targets: [p.antL, p.antR], angle: 0, duration: this.spb * 900, ease: 'Elastic.easeOut', delay: 40 });
+  }
+
   // ---- שאלולי's moves (one call per beat; t = beat number inside the move) ----
   move(anim, t) {
-    var img = this.img, s = this.s, b = this.base, d = this.spb * 1000, tw = this.tweens;
+    var img = this.img, s = this.s, b = this.base, d = this.spb * 1000, tw = this.tweens, self = this;
     tw.killTweensOf(img);
     img.setPosition(b.x, b.y).setAngle(0).setScale(s);
+    var odd = t % 2 === 1;
     switch (anim) {
       case 'groove':                                   // easy bounce while listening
-        tw.add({ targets: img, scaleY: s * 0.94, scaleX: s * 1.03, angle: t % 2 ? 4 : -4, duration: d * 0.25, yoyo: true, ease: 'Quad.easeOut' }); break;
+        tw.add({ targets: img, scaleY: s * 0.94, scaleX: s * 1.03, angle: odd ? 4 : -4, duration: d * 0.25, yoyo: true, ease: 'Quad.easeOut' });
+        this.arms(odd ? 25 : -10, odd ? -10 : 25, d * 0.5); break;
       case 'jump':
-        tw.add({ targets: img, y: b.y - 120, scaleY: s * 1.05, duration: d * 0.4, yoyo: true, ease: 'Quad.easeOut' }); break;
+        tw.add({ targets: img, y: b.y - 120, scaleY: s * 1.05, duration: d * 0.4, yoyo: true, ease: 'Quad.easeOut' });
+        this.arms(75, 75, d * 0.4, 'Quad.easeOut', true); break;
       case 'clap':
-        tw.add({ targets: img, scaleX: s * 0.9, scaleY: s * 1.03, duration: d * 0.15, yoyo: true });
-        this.clapBurst(); break;
+        tw.add({ targets: img, scaleX: s * 0.95, scaleY: s * 1.03, duration: d * 0.15, yoyo: true });
+        this.arms(78, 78, d * 0.18, 'Quad.easeIn', true);
+        this.time.delayedCall(d * 0.18, function () { self.clapBurst(); }); break;
       case 'spin':                                    // a full turn every two beats (flip, flip back) with a small hop
-        tw.add({ targets: img, scaleX: t % 2 ? s : -s, duration: d * 0.45, ease: 'Sine.easeInOut' });
-        img.setScale(t % 2 ? -s : s, s);
-        tw.add({ targets: img, y: b.y - 40, duration: d * 0.22, yoyo: true }); break;
+        tw.add({ targets: img, scaleX: odd ? s : -s, duration: d * 0.45, ease: 'Sine.easeInOut' });
+        img.setScale(odd ? -s : s, s);
+        tw.add({ targets: img, y: b.y - 40, duration: d * 0.22, yoyo: true });
+        this.arms(15, 15, d * 0.3); break;
       case 'wave':
-        tw.add({ targets: img, angle: t % 2 ? 12 : -12, duration: d * 0.45, yoyo: true, ease: 'Sine.easeInOut' }); break;
+        tw.add({ targets: img, angle: odd ? 12 : -12, duration: d * 0.45, yoyo: true, ease: 'Sine.easeInOut' });
+        this.arms(odd ? 70 : 40, odd ? 40 : 70, d * 0.45); break;
       case 'stomp':
-        img.x = b.x + (t % 2 ? 30 : -30);
+        img.x = b.x + (odd ? 30 : -30);
         tw.add({ targets: img, y: b.y + 18, scaleY: s * 0.92, duration: d * 0.12, yoyo: true });
+        this.arms(odd ? -30 : 10, odd ? 10 : -30, d * 0.2);
         this.dust(img.x); break;
       case 'reach':
-        tw.add({ targets: img, scaleY: s * (t % 2 ? 1 : 1.2), y: b.y - (t % 2 ? 0 : 40), duration: d * 0.45, yoyo: !!(t % 2), ease: 'Back.easeOut' }); break;
+        tw.add({ targets: img, scaleY: s * (odd ? 1 : 1.12), y: b.y - (odd ? 0 : 40), duration: d * 0.45, yoyo: odd, ease: 'Back.easeOut' });
+        this.arms(odd ? 20 : 88, odd ? 20 : 88, d * 0.4, 'Back.easeOut'); break;
       case 'squat':
-        tw.add({ targets: img, scaleY: s * (t % 2 ? 1 : 0.75), scaleX: s * (t % 2 ? 1 : 1.12), duration: d * 0.45, ease: 'Quad.easeOut' });
-        if (t % 2) img.setScale(s * 1.12, s * 0.75); break;
+        tw.add({ targets: img, scaleY: s * (odd ? 1 : 0.8), scaleX: s * (odd ? 1 : 1.08), y: b.y, duration: d * 0.45, ease: 'Quad.easeOut' });
+        if (odd) img.setScale(s * 1.08, s * 0.8);
+        this.arms(odd ? 10 : -35, odd ? 10 : -35, d * 0.45); break;
       case 'shake':
-        tw.add({ targets: img, x: { from: b.x - 18, to: b.x + 18 }, angle: { from: -5, to: 5 }, duration: d / 8, yoyo: true, repeat: 3 }); break;
+        tw.add({ targets: img, x: { from: b.x - 18, to: b.x + 18 }, angle: { from: -5, to: 5 }, duration: d / 8, yoyo: true, repeat: 3 });
+        this.arms(30, -15, d / 8, 'Linear'); tw.add({ targets: this.pup.armL, angle: -10, duration: d / 8, yoyo: true, repeat: 3, delay: d / 8 });
+        tw.add({ targets: this.pup.armR, angle: -30, duration: d / 8, yoyo: true, repeat: 3, delay: d / 8 }); break;
       case 'sway':
-        tw.add({ targets: img, x: b.x + (t % 2 ? 70 : -70), angle: t % 2 ? 9 : -9, duration: d * 0.9, ease: 'Sine.easeInOut' });
-        img.x = b.x + (t % 2 ? -70 : 70); img.angle = t % 2 ? -9 : 9; break;
+        tw.add({ targets: img, x: b.x + (odd ? 70 : -70), angle: odd ? 9 : -9, duration: d * 0.9, ease: 'Sine.easeInOut' });
+        img.x = b.x + (odd ? -70 : 70); img.angle = odd ? -9 : 9;
+        this.arms(odd ? 45 : -5, odd ? -5 : 45, d * 0.9); break;
       case 'float':                                    // slow, weightless
-        tw.add({ targets: img, y: b.y - (t % 2 ? 20 : 90), angle: t % 2 ? -3 : 3, duration: d * 0.95, ease: 'Sine.easeInOut' });
-        img.y = b.y - (t % 2 ? 90 : 20); break;
+        tw.add({ targets: img, y: b.y - (odd ? 20 : 90), angle: odd ? -3 : 3, duration: d * 0.95, ease: 'Sine.easeInOut' });
+        img.y = b.y - (odd ? 90 : 20);
+        this.arms(odd ? 10 : 40, odd ? 40 : 10, d * 0.95); break;
       case 'star':
-        tw.add({ targets: img, scaleX: s * (t % 2 ? 1 : 1.18), scaleY: s * (t % 2 ? 1 : 1.08), y: b.y - (t % 2 ? 0 : 60), duration: d * 0.35, ease: 'Back.easeOut' });
-        if (!(t % 2)) this.sparkle(); break;
+        tw.add({ targets: img, scaleX: s * (odd ? 1 : 1.1), scaleY: s * (odd ? 1 : 1.05), y: b.y - (odd ? 0 : 60), duration: d * 0.35, ease: 'Back.easeOut' });
+        this.arms(odd ? 0 : 40, odd ? 0 : 40, d * 0.3, 'Back.easeOut');
+        if (!odd) this.sparkle(); break;
+      // ---- teen moves ----
+      case 'step':                                     // side step, arms swing the other way
+        var dir = odd ? 1 : -1;
+        tw.add({ targets: img, x: b.x + dir * 80, duration: d * 0.35, ease: 'Quad.easeOut' });
+        tw.add({ targets: img, y: b.y - 22, duration: d * 0.18, yoyo: true });
+        tw.add({ targets: img, angle: dir * 5, duration: d * 0.35, yoyo: true });
+        img.x = b.x - dir * 80;
+        this.arms(odd ? -25 : 30, odd ? 30 : -25, d * 0.35); break;
+      case 'shoulders':
+        tw.add({ targets: img, y: b.y - 14, scaleY: s * 1.03, duration: d * 0.12, yoyo: true, repeat: 1 });
+        this.arms(odd ? 18 : -8, odd ? -8 : 18, d * 0.12, 'Quad.easeOut'); break;
+      case 'armwave':                                  // the wave travels from one hand to the other over 4 beats
+        var ph = t % 4;
+        tw.add({ targets: img, angle: [-6, -2, 2, 6][ph], x: b.x + [-20, -7, 7, 20][ph], duration: d * 0.5, ease: 'Sine.easeInOut' });
+        this.arms([60, 25, -5, 10][ph], [10, -5, 25, 60][ph], d * 0.5); break;
+      case 'pose':                                     // hit a new pose on every beat
+        var P = [[85, -20], [-20, 85], [45, 45], [90, 90], [-30, 60], [60, -30]][t % 6];
+        img.angle = P[0] > P[1] ? -6 : (P[0] < P[1] ? 6 : 0);
+        tw.add({ targets: img, scaleY: s * 1.06, duration: d * 0.1, yoyo: true });
+        this.arms(P[0], P[1], d * 0.12, 'Back.easeOut');
+        this.flash(); break;
+      case 'robot':                                    // sharp, stepped moves
+        var R = [[0, 0], [50, 0], [50, 50], [0, 50]][t % 4];
+        img.angle = [0, -4, 0, 4][t % 4];
+        img.y = b.y - (t % 2 ? 8 : 0);
+        this.arms(R[0], R[1], 70, 'Linear'); break;
+      case 'roll':                                     // body roll: top first, then the rest
+        tw.add({ targets: img, scaleY: { from: s * 1.04, to: s * 0.93 }, angle: { from: odd ? 6 : -6, to: odd ? -6 : 6 }, duration: d * 0.9, ease: 'Sine.easeInOut' });
+        this.arms(odd ? 35 : -15, odd ? -15 : 35, d * 0.6, 'Sine.easeInOut', false, d * 0.2); break;
+      case 'combo':                                    // jump, spin, down, pose
+        this.move(['jump', 'spin', 'squat', 'pose'][t % 4], t); return;
+      case 'meteor':                                   // up, then land low
+        this.move(odd ? 'squat' : 'jump', 0); if (odd) this.dust(b.x); return;
+      case 'flamingo':                                 // balance on one leg: lean and wobble
+        img.angle = 7;
+        tw.add({ targets: img, angle: 4, x: b.x + 10, duration: d * 0.5, yoyo: true, ease: 'Sine.easeInOut' });
+        this.arms(odd ? 40 : 30, odd ? 30 : 40, d * 0.5); break;
+      case 'eagle':                                    // wide wings, slow strong flaps, gliding
+        tw.add({ targets: img, y: b.y - (odd ? 30 : 60), angle: odd ? -4 : 4, duration: d * 0.9, ease: 'Sine.easeInOut' });
+        this.arms(odd ? -15 : 30, odd ? -15 : 30, d * 0.8, 'Sine.easeInOut'); break;
+      case 'kangaroo':
+        tw.add({ targets: img, y: b.y - 170, scaleY: s * 1.06, duration: d * 0.42, yoyo: true, ease: 'Quad.easeOut' });
+        this.arms(-20, -20, d * 0.3);
+        this.time.delayedCall(d * 0.84, function () { self.dust(b.x); }); break;
+      case 'cheetah':                                  // running in place, double time
+        tw.add({ targets: img, y: b.y - 26, duration: d * 0.25, yoyo: true, repeat: 1, ease: 'Quad.easeOut' });
+        tw.add({ targets: img, angle: { from: -3, to: 3 }, duration: d * 0.25, yoyo: true, repeat: 1 });
+        this.arms(45, -30, d * 0.25, 'Linear');
+        tw.add({ targets: this.pup.armL, angle: -30, duration: d * 0.25, yoyo: true, delay: d * 0.25 });
+        tw.add({ targets: this.pup.armR, angle: -35, duration: d * 0.25, yoyo: true, delay: d * 0.25 }); break;
     }
+  }
+  flash() {
+    var f = this.add.rectangle(FB.W / 2, FB.H / 2, FB.W, FB.H, 0xffffff, 0.12).setBlendMode(Phaser.BlendModes.ADD);
+    this.tweens.add({ targets: f, alpha: 0, duration: 180, onComplete: function () { f.destroy(); } });
   }
 
   freeze(on) {
     this.frozen = on;
     if (on) {
       this.tweens.killTweensOf(this.img);
-      this.img.setTint(0xBFE9FF);
+      this.tweens.killTweensOf(this.parts());
+      this.parts().forEach(function (p) { p.setTint(0xBFE9FF); });
       this.setLabel('קופאים!', 'לא זזים... כמו פסל!');
       this.ice = this.add.rectangle(FB.W / 2, FB.H / 2, FB.W, FB.H, 0x9AD8FF, 0.18);
     } else {
-      this.img.clearTint();
+      this.parts().forEach(function (p) { p.clearTint(); });
       if (this.ice) { this.ice.destroy(); this.ice = null; }
     }
   }
 
+  parts() { var p = this.pup; return [p.antL, p.antR, p.body, p.armL, p.armR]; }
   setLabel(t, sub) {
     this.label.setText(t); this.sub.setText(sub || '');
     this.label.setScale(0.6).setAlpha(0);
@@ -221,6 +324,7 @@ FB.DanceScene = class extends Phaser.Scene {
     this.tweens.killTweensOf(this.img);
     this.img.setPosition(this.base.x, this.base.y).setAngle(0).setScale(this.s);
     this.tweens.add({ targets: this.img, y: this.base.y - 90, duration: 260, yoyo: true, repeat: 3, ease: 'Quad.easeOut' });
+    this.arms(80, 80, 260, 'Quad.easeOut');
     FB.Audio.sfx('win');
     this.time.delayedCall(1200, function () { self.confetti(30); });
   }

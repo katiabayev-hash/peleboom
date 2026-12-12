@@ -24,6 +24,21 @@ FB.MOVES = {
   earth:   { label: 'מסתובבים כמו כדור הארץ', call: 'מסתובבים כמו כדור הארץ!', anim: 'spin' },
   star:    { label: 'כוכב נוצץ', call: 'פותחים ידיים ורגליים, כמו כוכב!', anim: 'star' },
   moonwalk:{ label: 'צעדים על הירח', call: 'קופצים לאט, כמו על הירח!', anim: 'float' },
+  // teens (13+): real dance moves instead of the little-kids moves
+  step:    { label: 'צעד לצד', call: 'צעד לצד, וצעד חזרה!', anim: 'step' },
+  shoulders:{ label: 'כתפיים על הקצב', call: 'מקפיצים כתפיים על הקצב!', anim: 'shoulders' },
+  armwave: { label: 'גל בידיים', call: 'מעבירים גל מיד ליד!', anim: 'armwave' },
+  pose:    { label: 'פוזה!', call: 'על כל פעמה: פוזה חדשה!', anim: 'pose' },
+  robot:   { label: 'כמו רובוט', call: 'זזים כמו רובוט, חד וחזק!', anim: 'robot' },
+  roll:    { label: 'גל בגוף', call: 'גל בכל הגוף, מלמעלה למטה!', anim: 'roll' },
+  combo:   { label: 'קומבו!', call: 'קומבו: קפיצה, סיבוב, ירידה ופוזה!', anim: 'combo' },
+  flamingo:{ label: 'כמו פלמינגו', call: 'עומדים על רגל אחת, כמו פלמינגו!', anim: 'flamingo' },
+  eagle:   { label: 'כמו עיט', call: 'פורשים כנפיים ודואים, כמו עיט!', anim: 'eagle' },
+  kangaroo:{ label: 'כמו קנגורו', call: 'קפיצות גדולות, כמו קנגורו!', anim: 'kangaroo' },
+  cheetah: { label: 'כמו ברדלס', call: 'רצים במקום, מהר כמו ברדלס!', anim: 'cheetah' },
+  astrobot:{ label: 'רובוט חלל', call: 'רובוט חלל: חד, חזק, ועוצרים!', anim: 'robot' },
+  orbit:   { label: 'במסלול', call: 'מסתובבים לאט במסלול, כמו כוכב לכת!', anim: 'spin' },
+  meteor:  { label: 'מטאור', call: 'מטאור נוחת: קופצים ויורדים למטה!', anim: 'meteor' },
   // freeze game: the music stops and everybody freezes
   freeze:  { label: 'קופאים!', call: 'כשהמוזיקה נעצרת: קופאים כמו פסל!', anim: 'freeze' }
 };
@@ -40,9 +55,14 @@ FB.DANCE_BAND = {
   big:    { bpm: 116, bars: 2, moves: 9 },
   pro:    { bpm: 124, bars: 2, moves: 11 }
 };
+FB.DANCE_TEEN_BANDS = { pro: true };
 // songs = levels of the dance world. moves are used in order (as many as the band needs, repeating if needed).
 FB.SONGS = {
-  party:   { key: 0, lead: 0, sound: 'pop', moves: ['clap', 'jump', 'wave', 'spin', 'stomp', 'freeze', 'reach', 'squat', 'shake', 'sway', 'clap'] },
-  animals: { key: 5, lead: 1, sound: 'bounce', moves: ['frog', 'bird', 'elephant', 'monkey', 'freeze', 'snake', 'lion', 'frog', 'bird', 'elephant', 'monkey'] },
-  space:   { key: 9, lead: 2, sound: 'space', moves: ['rocket', 'floaty', 'earth', 'star', 'freeze', 'moonwalk', 'rocket', 'spin', 'floaty', 'star', 'earth'] }
+// teen = the list used for the 13+ band (FB.DANCE_TEEN_BANDS).
+  party:   { key: 0, lead: 0, sound: 'pop', moves: ['clap', 'jump', 'wave', 'spin', 'stomp', 'freeze', 'reach', 'squat', 'shake', 'sway', 'clap'],
+             teen: ['step', 'shoulders', 'armwave', 'pose', 'freeze', 'robot', 'roll', 'spin', 'combo', 'step', 'pose'] },
+  animals: { key: 5, lead: 1, sound: 'bounce', moves: ['frog', 'bird', 'elephant', 'monkey', 'freeze', 'snake', 'lion', 'frog', 'bird', 'elephant', 'monkey'],
+             teen: ['kangaroo', 'eagle', 'cheetah', 'flamingo', 'freeze', 'snake', 'kangaroo', 'cheetah', 'eagle', 'flamingo', 'combo'] },
+  space:   { key: 9, lead: 2, sound: 'space', moves: ['rocket', 'floaty', 'earth', 'star', 'freeze', 'moonwalk', 'rocket', 'spin', 'floaty', 'star', 'earth'],
+             teen: ['rocket', 'astrobot', 'orbit', 'meteor', 'freeze', 'floaty', 'astrobot', 'combo', 'orbit', 'meteor', 'pose'] }
 };
