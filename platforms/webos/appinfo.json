@@ -1,0 +1,12 @@
+{
+  "id": "com.pelaboom.game",
+  "version": "0.1.0",
+  "vendor": "Pelaboom",
+  "type": "web",
+  "main": "index.html",
+  "title": "פלאבום",
+  "icon": "assets/img/icon80.png",
+  "largeIcon": "assets/img/icon130.png",
+  "resolution": "1920x1080",
+  "disableBackHistoryAPI": true
+}

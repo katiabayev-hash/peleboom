@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>פלאבום – משחק</title>
+<style>
+  @font-face { font-family: 'Rubik'; font-weight: 500; src: url(fonts/rubik-hebrew-500-normal.woff2) format('woff2'); unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+  @font-face { font-family: 'Rubik'; font-weight: 700; src: url(fonts/rubik-hebrew-700-normal.woff2) format('woff2'); unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+  @font-face { font-family: 'Rubik'; font-weight: 800; src: url(fonts/rubik-hebrew-800-normal.woff2) format('woff2'); unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+  @font-face { font-family: 'Rubik'; font-weight: 500; src: url(fonts/rubik-latin-500-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2013-2014, U+2018-201E; }
+  @font-face { font-family: 'Rubik'; font-weight: 700; src: url(fonts/rubik-latin-700-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2013-2014, U+2018-201E; }
+  @font-face { font-family: 'Rubik'; font-weight: 800; src: url(fonts/rubik-latin-800-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2013-2014, U+2018-201E; }
+  html, body { margin: 0; height: 100%; background: #1b0f4a; overflow: hidden; cursor: default; }
+  #game { width: 100%; height: 100%; }
+  #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+             color: #ffd23f; font: 800 48px Rubik, Arial, sans-serif; }
+</style>
+</head>
+<body>
+<div id="loading">פלאבום...</div>
+<div id="game"></div>
+<script src="vendor/phaser.min.js"></script>
+<script src="src/config.js"></script>
+<script src="src/platform/platforms.js"></script>
+<script src="src/core/remote.js"></script>
+<script src="src/core/focus.js"></script>
+<script src="src/core/save.js"></script>
+<script src="src/core/audio.js"></script>
+<script src="src/ui/bg.js"></script>
+<script src="src/ui/icons.js"></script>
+<script src="src/ui/card.js"></script>
+<script src="src/ui/character.js"></script>
+<script src="src/ui/dialog.js"></script>
+<script src="src/ui/banner.js"></script>
+<script src="src/ui/realtex.js"></script>
+<script src="src/ui/scenery.js"></script>
+<script src="src/core/nature.js"></script>
+<script src="src/core/music.js"></script>
+<script src="src/core/sounds.js"></script>
+<script src="assets/voice/manifest.js"></script>
+<script src="src/data/worlds.js"></script>
+<script src="src/data/sky.js"></script>
+<script src="src/data/nature.js"></script>
+<script src="src/data/space.js"></script>
+<script src="src/data/dance.js"></script>
+<script src="src/scenes/BootScene.js"></script>
+<script src="src/scenes/TitleScene.js"></script>
+<script src="src/scenes/ProfileScene.js"></script>
+<script src="src/scenes/WorldsScene.js"></script>
+<script src="src/scenes/LevelsScene.js"></script>
+<script src="src/scenes/QuizScene.js"></script>
+<script src="src/scenes/DanceScene.js"></script>
+<script src="src/scenes/ResultScene.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
