@@ -16,15 +16,15 @@ FB.SOUND_Q = { little: 'מי עושה את הקול הזה?', kids: 'מי משמ
   var SW = function (t, color) { return [t, 'swatch', color]; };
   FB.QUESTIONS.animals = {
     little: [
-      S('little', 'dog', 'meadow', ['cat', 'cow'], 'נכון! זה כלב שנובח: הב-הב!'),
-      S('little', 'cat', 'meadow', ['dog', 'duck'], 'נכון! זה חתול שאומר מיאו!'),
-      S('little', 'cow', 'meadow', ['rooster', 'pig'], 'נכון! זו פרה שגועה: מוּ!'),
-      S('little', 'rooster', 'meadow', ['duck', 'cat'], 'נכון! זה תרנגול שקורא קוקוריקו בבוקר!'),
+      S('little', 'dog', 'farm', ['cat', 'cow'], 'נכון! זה כלב שנובח: הב-הב!'),
+      S('little', 'cat', 'farm', ['dog', 'duck'], 'נכון! זה חתול שאומר מיאו!'),
+      S('little', 'cow', 'farm', ['rooster', 'pig'], 'נכון! זו פרה שגועה: מוּ!'),
+      S('little', 'rooster', 'farm', ['duck', 'cat'], 'נכון! זה תרנגול שקורא קוקוריקו בבוקר!'),
       S('little', 'duck', 'pond', ['cow', 'dog'], 'נכון! זה ברווז שעושה גע-גע!')
     ],
     kids: [
-      S('kids', 'horse', 'meadow', ['cow', 'sheep'], 'זה סוס שצוהל! סוסים צוהלים כדי לקרוא לחברים שלהם.'),
-      S('kids', 'sheep', 'meadow', ['horse', 'pig'], 'זו כבשה שפועה! כבשים מזהות זו את זו לפי הקול.'),
+      S('kids', 'horse', 'farm', ['cow', 'sheep'], 'זה סוס שצוהל! סוסים צוהלים כדי לקרוא לחברים שלהם.'),
+      S('kids', 'sheep', 'farm', ['horse', 'pig'], 'זו כבשה שפועה! כבשים מזהות זו את זו לפי הקול.'),
       S('kids', 'frog', 'pond', ['duck', 'snake'], 'אלה צפרדעים שמקרקרות. בעיקר הזכרים מקרקרים בקול רם, כדי למצוא בת זוג.'),
       S('kids', 'owl', 'night', ['rooster', 'bird'], 'זה ינשוף! רוב הינשופים ערים בלילה ומחפשים אוכל בחושך.'),
       S('kids', 'lion', 'savanna', ['elephant', 'monkey'], 'זה אריה ששואג! את השאגה שלו אפשר לשמוע ממרחק של קילומטרים.')

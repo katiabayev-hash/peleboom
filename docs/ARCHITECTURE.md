@@ -81,7 +81,7 @@ game/
 לא מניחים שחבילה אחת עובדת בכל מקום:
 * **Samsung Tizen** – חבילת `.wgt` עם `config.xml`, הרשאת `tv.inputdevice`, רישום מקשים, יציאה ב-`tizen.application`.
 * **LG webOS** – `appinfo.json`, `disableBackHistoryAPI`, Back = 461, יציאה ב-`webOS.platformBack()`.
-* **Android TV / Google TV** – אפליקציה מקומית עם WebView שטוענת את הקבצים, leanback launcher, באנר 320×180, גשר `FlaboomAndroid.exit()`.
+* **Android TV / Google TV** – אפליקציה מקומית עם WebView שטוענת את הקבצים, leanback launcher, באנר 320×180, גשר `PeleboomAndroid.exit()`.
 
 ## 8. בטיחות ופרטיות
 אין צ'אט, אין משתמשים אחרים, אין פרסומות, אין שליחת מידע לשום שרת. הכל נשמר במכשיר. בהמשך: מסך הורים מוגן (למשל "לחצו 3 פעמים למטה ואז OK") ובדיקת התאמה ל-COPPA / GDPR-K / חוק הגנת הפרטיות לפני הפצה.

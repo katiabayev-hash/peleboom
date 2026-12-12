@@ -1,7 +1,7 @@
 {
-  "id": "com.pelaboom.game",
+  "id": "com.peleboom.game",
   "version": "0.1.0",
-  "vendor": "Pelaboom",
+  "vendor": "Peleboom",
   "type": "web",
   "main": "index.html",
   "title": "פלאבום",

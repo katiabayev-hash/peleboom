@@ -14,7 +14,7 @@
       input: { keyboard: false },          // keys go through FB.Remote / the platform layer
       render: { antialias: true },
       fps: { forceSetTimeOut: /[?&]loop=timeout/.test(location.search), target: 60 },   // test aid for hidden previews
-      scene: [FB.BootScene, FB.TitleScene, FB.ProfileScene, FB.WorldsScene, FB.LevelsScene, FB.QuizScene, FB.DanceScene, FB.ResultScene]
+      scene: [FB.BootScene, FB.TitleScene, FB.ProfileScene, FB.WorldsScene, FB.LevelsScene, FB.QuizScene, FB.DanceScene, FB.MemoryScene, FB.ResultScene]
     });
     // ?fps=1 : frame-rate counter in the corner, to check how smooth the game runs on a real TV (60 = smooth, under 30 = heavy)
     if (/[?&]fps=1/.test(location.search)) {

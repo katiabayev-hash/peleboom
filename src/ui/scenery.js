@@ -34,6 +34,7 @@ FB.Scenery.SCENES = {
   mars:    { sky: 'mars', sun: 'small', marsGround: true, dust: true },
   clouds:  { sky: 'clouds', sun: true, clouds: 4, big: true },
   meadow:  { sky: 'day', sun: true, clouds: 2, hills: 'green', flowers: true, butterflies: true },
+  farm:    { sky: 'day', sun: true, clouds: 2, hills: 'green', farm: true },   // farm animals: barn + fence (no flowers)
   pond:    { sky: 'day', sun: true, clouds: 1, hills: 'green', pond: true, butterflies: true },
   savanna: { sky: 'savanna', sun: 'big', hills: 'gold', acacia: true },
   underwater: { sky: 'deep', rays: true, bubbles: true, seaweed: true },
@@ -210,6 +211,22 @@ FB.Scenery.prototype.build = function (c, d, withSky) {
     });
   }
   if (d.hills) add(s.add.image(FB.W / 2, FB.H - 210, 'rt_hills_' + d.hills));
+  if (d.farm) {                                       // a red barn in the free space on the left, a wooden fence along the field
+    var gb = add(s.add.graphics()), bx = 210, by = 800, g = gb;
+    g.fillStyle(0x000000, 0.18).fillEllipse(bx, by + 6, 330, 40);
+    g.fillStyle(0xB8322A, 1).fillRect(bx - 140, by - 190, 280, 190);
+    g.fillStyle(0x8E2420, 1).fillTriangle(bx - 165, by - 185, bx + 165, by - 185, bx, by - 300);
+    g.fillStyle(0xF4EDE0, 1).fillTriangle(bx - 140, by - 190, bx + 140, by - 190, bx, by - 282);
+    g.fillStyle(0xB8322A, 1).fillTriangle(bx - 118, by - 196, bx + 118, by - 196, bx, by - 268);
+    g.fillStyle(0xF4EDE0, 1).fillRect(bx - 60, by - 120, 120, 120).fillStyle(0x7A1E19, 1).fillRect(bx - 50, by - 110, 100, 110);
+    g.lineStyle(8, 0xF4EDE0, 1).lineBetween(bx - 50, by - 110, bx + 50, by).lineBetween(bx + 50, by - 110, bx - 50, by);
+    g.fillStyle(0xF4EDE0, 1).fillRect(bx - 28, by - 250, 56, 44).fillStyle(0x2B1A12, 1).fillRect(bx - 20, by - 243, 40, 30);
+    var fg = add(s.add.graphics());
+    fg.fillStyle(0xC89A5E, 1);
+    for (var fxp = 0; fxp < FB.W + 80; fxp += 120) fg.fillRoundedRect(fxp - 10, 905, 20, 120, 6);
+    fg.fillRect(0, 930, FB.W, 16).fillRect(0, 975, FB.W, 16);
+    fg.fillStyle(0x9B7240, 1).fillRect(0, 944, FB.W, 3).fillRect(0, 989, FB.W, 3);
+  }
   if (d.flowers) for (i = 0; i < 40; i++) {
     var fx = Math.random() * FB.W, fy = 930 + Math.random() * 140;
     var fl = add(s.add.circle(fx, fy, 5 + Math.random() * 4, [0xFFFFFF, 0xFFD23F, 0xFF6FA8, 0xB98BFF][i % 4], 0.95));

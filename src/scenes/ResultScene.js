@@ -36,7 +36,8 @@ FB.ResultScene = class extends Phaser.Scene {
     var scoreT = FB.text(this, 1100, 540, 'ניקוד: 0', 60, '#ffffff');
     this.tweens.addCounter({ from: 0, to: d.score, duration: 1200, delay: 400,
       onUpdate: function (tw) { scoreT.setText('ניקוד: ' + Math.round(tw.getValue())); } });
-    if (!d.dance) FB.text(this, 1100, 615, d.firstTry + ' מתוך ' + d.total + ' בניסיון הראשון', 36, '#fff4c2', { fontStyle: '700' });
+    if (d.memory) FB.text(this, 1100, 615, 'מצאתם ' + d.memory.pairs + ' זוגות ב-' + d.memory.tries + ' ניסיונות', 36, '#fff4c2', { fontStyle: '700' });
+    else if (!d.dance) FB.text(this, 1100, 615, d.firstTry + ' מתוך ' + d.total + ' בניסיון הראשון', 36, '#fff4c2', { fontStyle: '700' });
 
     fresh.forEach(function (id, i) {
       var y = 700 + i * 70;

@@ -37,7 +37,7 @@ FB.LevelsScene = class extends Phaser.Scene {
   // The path between the levels, in the world's own style: paw prints (nature), twinkling stars (space),
   // bubbles (science), music notes (dance). A soft wave runs along it toward the next level.
   trail(curve) {
-    var self = this, kind = { nature: 'paw', space: 'star', science: 'bubble', dance: 'note' }[this.w.id] || 'dot';
+    var self = this, kind = { nature: 'paw', space: 'star', science: 'bubble', dance: 'note', words: 'card' }[this.w.id] || 'dot';
     var pts = curve.getSpacedPoints(26), marks = [];
     pts.forEach(function (pt, i) {
       if (i === 0 || i === pts.length - 1) return;
@@ -64,6 +64,10 @@ FB.LevelsScene = class extends Phaser.Scene {
         g.fillStyle(col, 1).fillEllipse(-6, 10, 18, 13).fillRect(1, -18, 4, 28);
         if (i % 2) g.fillRect(1, -18, 14, 5);
         c.setAngle(-12);
+      } else if (kind === 'card') {                           // little face-down memory cards
+        g.fillStyle(i % 2 ? 0xB07CFF : 0xFF6FA8, 1).fillRoundedRect(-11, -14, 22, 28, 5);
+        g.lineStyle(3, 0xffffff, 0.9).strokeRoundedRect(-11, -14, 22, 28, 5);
+        c.setAngle(i % 2 ? 10 : -10);
       } else g.fillStyle(0xffffff, 0.5).fillCircle(0, 0, 9);
       c.setAlpha(0.75);
       marks.push(c);
@@ -85,6 +89,7 @@ FB.LevelsScene = class extends Phaser.Scene {
       return;
     }
     FB.Audio.sfx('select');
-    FB.go(this, this.w.levels[it.level].type === 'dance' ? 'Dance' : 'Quiz', { world: this.w.id, level: it.level });
+    var type = this.w.levels[it.level].type;
+    FB.go(this, type === 'dance' ? 'Dance' : (type === 'memory' ? 'Memory' : 'Quiz'), { world: this.w.id, level: it.level });
   }
 };

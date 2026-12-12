@@ -30,7 +30,13 @@ FB.WORLDS = [
       { name: 'ריקוד החיות', icon: 'a_monkey', song: 'animals', type: 'dance' },
       { name: 'ריקוד החלל', icon: 's_rocket', song: 'space', type: 'dance' }
     ] },
-  { id: 'words', name: 'עולם המילים והחשיבה', color: 0xD0477E, icon: 'letters', open: false },
+  { id: 'words', name: 'עולם המילים והחשיבה', color: 0xD0477E, icon: 'letters', open: true,
+    intro: 'מוכנים? בואו נאמן את הזיכרון!',
+    levels: [
+      { name: 'זיכרון חיות', icon: 'a_dog', set: 'animals', type: 'memory' },
+      { name: 'זיכרון טבע', icon: 'p_rainbow', set: 'nature', type: 'memory' },
+      { name: 'זיכרון חלל', icon: 's_rocket', set: 'space', type: 'memory' }
+    ] },
   { id: 'adventure', name: 'עולם ההרפתקאות', color: 0xC9701E, icon: 'chest', open: false }
 ];
 FB.world = function (id) { for (var i = 0; i < FB.WORLDS.length; i++) if (FB.WORLDS[i].id === id) return FB.WORLDS[i]; return null; };

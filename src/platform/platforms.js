@@ -29,11 +29,11 @@
       init: function () {},
       exit: function () { if (window.webOS && window.webOS.platformBack) window.webOS.platformBack(); else window.close(); }
     },
-    androidtv: {   // Android TV / Google TV: native WebView wrapper forwards BACK (keyCode 4) and exposes FlaboomAndroid.
+    androidtv: {   // Android TV / Google TV: native WebView wrapper forwards BACK (keyCode 4) and exposes PeleboomAndroid.
       name: 'androidtv',
       keys: merge({ 4: 'BACK', 27: 'BACK' }),
       init: function () {},
-      exit: function () { if (window.FlaboomAndroid && window.FlaboomAndroid.exit) window.FlaboomAndroid.exit(); }
+      exit: function () { if (window.PeleboomAndroid && window.PeleboomAndroid.exit) window.PeleboomAndroid.exit(); }
     }
   };
 
@@ -42,7 +42,7 @@
     if (m && P[m[1]]) return m[1];
     if (window.tizen) return 'tizen';
     if (window.webOS || window.PalmSystem) return 'webos';
-    if (window.FlaboomAndroid) return 'androidtv';
+    if (window.PeleboomAndroid) return 'androidtv';
     return 'web';
   }
 
