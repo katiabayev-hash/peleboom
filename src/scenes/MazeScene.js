@@ -18,7 +18,7 @@ FB.MazeScene = class extends Phaser.Scene {
     this.cameras.main.fadeIn(250, 27, 15, 74);
     FB.BG.add(this, this.w.bg || 'adventure', 16);
     FB.text(this, FB.W - 120, 80, this.lv.name, 44, '#fff4c2', { fontStyle: '700' }).setOrigin(1, 0.5);
-    this.info = FB.text(this, 60, 80, '', 38, '#ffffff', { fontStyle: '700' }).setOrigin(0, 0.5);
+    this.info = FB.text(this, 260, 80, '', 38, '#ffffff', { fontStyle: '700' }).setOrigin(0, 0.5);
 
     this.maze = this.generate(this.cols, this.rows);
     this.layout();
@@ -27,6 +27,7 @@ FB.MazeScene = class extends Phaser.Scene {
     this.updateInfo();
 
     this.hero = FB.Character(this, 200, 1065, 280, { bubbleAt: { x: 230, y: 470, w: 400 }, bubbleSize: 32 });
+    FB.CornerBar.touch(this, ['home', 'sound']);                   // small corner buttons (touch / mouse)
     FB.Remote.set(function (a) {
       if (a === 'BACK') { self.askExit(); return; }
       if (self.done) return;

@@ -42,6 +42,8 @@ FB.AGES = [
   { id: 'pro', range: '13+', name: 'מומחים', icon: 'planet' }
 ];
 FB.DIFFS = [{ id: 0, name: 'קל' }, { id: 1, name: 'רגיל' }, { id: 2, name: 'אתגר' }];
+// Read-aloud: always on for ages 3-5 (they cannot read yet), a choice for older players
+FB.readAloud = function (profile) { return !!profile && (profile.age === 'little' || !!profile.read); };
 FB.band = function (profile) {
   var a = 0;
   for (var i = 0; i < FB.AGES.length; i++) if (FB.AGES[i].id === profile.age) a = i;

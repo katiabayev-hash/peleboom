@@ -18,8 +18,8 @@ FB.QuizScene = class extends Phaser.Scene {
 
     // top bar
     FB.text(this, FB.W - 120, 80, this.lv.name, 40, '#fff4c2', { fontStyle: '700' }).setOrigin(1, 0.5);
-    FB.Icon(this, 'star', 150, 80, 64);
-    this.scoreText = FB.text(this, 200, 82, '0', 52, '#ffffff').setOrigin(0, 0.5);
+    FB.Icon(this, 'star', 300, 80, 64);   // right of the corner buttons
+    this.scoreText = FB.text(this, 350, 82, '0', 52, '#ffffff').setOrigin(0, 0.5);
     this.dots = [];
     for (var i = 0; i < this.qs.length; i++) {
       this.dots.push(this.add.circle(FB.W / 2 + ((this.qs.length - 1) / 2 - i) * 46, 80, 15, 0xffffff, 0.3));   // RTL: first dot on the right
@@ -47,6 +47,7 @@ FB.QuizScene = class extends Phaser.Scene {
 
     this.hero = FB.Character(this, 210, 1065, 300, { bubbleAt: { x: 1060, y: 965, w: 1150 }, bubbleSize: 40 });
 
+    FB.CornerBar.touch(this, ['home', 'sound']);                   // small corner buttons (touch / mouse)
     FB.Remote.set(function (a) {
       if (a === 'BACK') { self.askExit(); return; }
       if (self.busy || !self.focus) return;
@@ -95,12 +96,12 @@ FB.QuizScene = class extends Phaser.Scene {
     this.sfx = q.sfx ? FB.Nature.play(q.sfx, { dur: 7, vol: 0.45 }) : null;   // the question's world, heard
     this.busy = false;
 
-    var readIt = function () { if (self.profile.read) FB.Audio.read([q.q].concat(answers.map(function (a) { return a.t; }))); };
+    var readIt = function () { if (FB.readAloud(self.profile)) FB.Audio.read([q.q].concat(answers.map(function (a) { return a.t; }))); };
     FB.Sounds.stop();
     if (q.snd && sound) this.time.delayedCall(500, function () { FB.Sounds.play(q.snd, function () { if (self.qs[self.n] === q && !self.busy) readIt(); }); });   // the riddle: hear it first
     else { if (q.snd) FB.Sounds.play(q.snd, null, 0.55); readIt(); }   // the real sound of the question's world
     if (this.n === 0 && sound) this.hero.say('הקשיבו טוב! אפשר לשמוע שוב בכפתור הרמקול.', 3200, []);   // text only: the sound plays now
-    else if (this.n === 0) this.hero.say(this.band === 'little' ? 'בחרו בעזרת החצים, ולחצו OK!' : 'שאלה ראשונה! חשבו רגע, ואז בחרו.', 2600, this.profile.read ? [] : null);
+    else if (this.n === 0) this.hero.say(this.band === 'little' ? 'בחרו בעזרת החצים, ולחצו OK!' : 'שאלה ראשונה! חשבו רגע, ואז בחרו.', 2600, FB.readAloud(this.profile) ? [] : null);
     else this.hero.hush();
 
     if (this.timerBar) {
@@ -121,6 +122,18 @@ FB.QuizScene = class extends Phaser.Scene {
 
   // about how long שאלולי needs to say a text (Leda speaks ~13 letters a second) + a breath
   talkMs(t) { return t.replace(/\s+/g, '').length * 80 + 1400; }
+  // Goes on only after שאלולי has finished the whole explanation (at least minMs, a short breath after the last word).
+  // Without sound the text-length estimate is the wait; a stuck voice never holds the game more than 30 s.
+  afterTalk(minMs, estMs, texts, cb) {
+    var self = this, t0 = this.time.now, quiet = 0;
+    var ev = this.time.addEvent({ delay: 200, loop: true, callback: function () {
+      var t = self.time.now - t0;
+      quiet = FB.Audio.talking() ? 0 : quiet + 200;
+      var V = FB.VOICE || {}, heard = FB.Audio.on && !FB.Audio.blocked && texts.every(function (s) { return !s || V[s]; });   // every sentence has a recording
+      var done = t >= minMs && (heard ? quiet >= 900 && t >= 1200 : t >= estMs);
+      if (done || t > 30000) { ev.remove(false); cb(); }
+    } });
+  }
 
   answer(it) {
     if (it.isReplay) {                                          // listen again
@@ -148,7 +161,7 @@ FB.QuizScene = class extends Phaser.Scene {
       this.hero.say(q.why && q.why.indexOf('נכון') === 0 ? q.why : first + (why ? ' ' + why : ''), 0,
         q.why && q.why.indexOf('נכון') === 0 ? [q.why] : [first, why]);
       this.floatPoints(it, '+' + pts);
-      this.time.delayedCall(Math.max(q.why ? 4200 : 2200, this.talkMs(first + ' ' + why)), function () { self.nextQ(); });   // let שאלולי finish
+      this.afterTalk(q.why ? 2600 : 1800, Math.max(q.why ? 4200 : 2200, this.talkMs(first + ' ' + why)), [first, why], function () { self.nextQ(); });   // let שאלולי finish
     } else {
       this.tries++;
       FB.Audio.sfx('wrong');
@@ -170,7 +183,7 @@ FB.QuizScene = class extends Phaser.Scene {
     right.obj.add(FB.Icon(this, 'check', right.w / 2 - 40, -right.h / 2 + 40, 76));
     this.scenery.reveal(); this.clearStage(q);
     this.hero.say(msg + (q.why ? ' ' + q.why : ''), 0, [msg, q.why]);
-    this.time.delayedCall(Math.max(q.why ? 5200 : 3000, this.talkMs(msg + ' ' + (q.why || '')) + 1500), function () { self.nextQ(); });
+    this.afterTalk(q.why ? 3000 : 2200, Math.max(q.why ? 5200 : 3000, this.talkMs(msg + ' ' + (q.why || '')) + 1500), [msg, q.why], function () { self.nextQ(); });
   }
 
   // After the answer a real clip may appear (the animal that made the sound, the rainbow, the night sky): move the cards out of its way.

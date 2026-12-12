@@ -12,6 +12,7 @@ var PB_FILES = [
   'src/ui/card.js',
   'src/ui/character.js',
   'src/ui/dialog.js',
+  'src/ui/cornerbar.js',
   'src/ui/banner.js',
   'src/ui/realtex.js',
   'src/ui/scenery.js',

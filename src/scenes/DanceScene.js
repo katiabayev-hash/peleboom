@@ -39,6 +39,7 @@ FB.DanceScene = class extends Phaser.Scene {
     this.bubbleAt = { x: 1380, y: 800, w: 820 };
 
     this.lastBeat = -1; this.lastBar = -1; this.done = false;
+    FB.CornerBar.touch(this, ['home', 'sound']);                   // small corner buttons (touch / mouse)
     FB.Remote.set(function (a) {
       if (a === 'BACK') { FB.Audio.sfx('back'); self.leave('Levels', { world: self.worldId }); }
     });

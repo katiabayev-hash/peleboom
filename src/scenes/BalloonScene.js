@@ -20,12 +20,13 @@ FB.BalloonScene = class extends Phaser.Scene {
     FB.BG.add(this, 'balloon', 10);
     this.clouds();
     FB.text(this, FB.W - 120, 80, this.lv.name, 44, '#ffffff', { fontStyle: '700', stroke: FB.hex(FB.C.ink), strokeThickness: 8 }).setOrigin(1, 0.5);
-    this.info = FB.text(this, 60, 80, '', 40, '#ffffff', { fontStyle: '700', stroke: FB.hex(FB.C.ink), strokeThickness: 8 }).setOrigin(0, 0.5);
+    this.info = FB.text(this, 260, 80, '', 40, '#ffffff', { fontStyle: '700', stroke: FB.hex(FB.C.ink), strokeThickness: 8 }).setOrigin(0, 0.5);
 
     this.ring = this.add.graphics().setDepth(40);
     this.hero = FB.Character(this, 210, 1065, 300, { bubbleAt: { x: 250, y: 470, w: 440 }, bubbleSize: 34 });
     this.hero.img && this.hero.img.setDepth(60);
 
+    FB.CornerBar.touch(this, ['home', 'sound']);                   // small corner buttons (touch / mouse)
     FB.Remote.set(function (a) {
       if (a === 'BACK') { self.askExit(); return; }
       if (self.done || self.busy) return;

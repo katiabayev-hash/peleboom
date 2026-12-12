@@ -28,7 +28,8 @@ FB.TitleScene = class extends Phaser.Scene {
       FB.Button(this, 560, 500, 'שחקו!', { w: 520, h: 150, size: 64, data: 'play', color: FB.C.orange }),
       FB.Button(this, 560, 670, 'מי משחק?', { w: 440, h: 130, size: 48, data: 'who', color: FB.C.violet })
     ];
-    this.focus = new FB.Focus(items, { onSelect: function (it) { self.choose(it.data); } }).bindPointer();
+    items = items.concat(FB.CornerBar(this, ['sound', 'full', 'parents']));   // small buttons in the top-left corner
+    this.focus = new FB.Focus(items, { onSelect: function (it) { if (!FB.CornerBar.act(self, it)) self.choose(it.data); } }).bindPointer();
     var who = p ? (FB.AGES.filter(function (a) { return a.id === p.age; })[0] || FB.AGES[0]) : null;
     if (who) FB.text(this, 560, 772, who.name + ' · ' + FB.DIFFS[p.diff].name, 32, '#fff4c2', { fontStyle: '700' });
     FB.text(this, 1380, FB.H - 34, 'חצים – לבחור   ·   OK – לאשר   ·   Back – לחזור', 26, '#ffffffcc', { fontStyle: '500', stroke: '#1B0F4A', strokeThickness: 5 });

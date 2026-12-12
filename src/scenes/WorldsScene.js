@@ -7,8 +7,8 @@ FB.WorldsScene = class extends Phaser.Scene {
     FB.text(this, FB.W / 2, 140, 'בחרו עולם', 80, FB.hex(FB.C.yellow), { stroke: FB.hex(FB.C.ink), strokeThickness: 12 });
 
     // total stars (top-left)
-    FB.Icon(this, 'star', 170, 130, 80);
-    FB.text(this, 270, 132, String(FB.Save.totalStars()), 56, '#ffffff');
+    FB.Icon(this, 'star', 300, 72, 64);   // right of the corner buttons
+    FB.text(this, 350, 76, String(FB.Save.totalStars()), 52, '#ffffff').setOrigin(0, 0.5);
 
     var start = 0;
     var items = FB.WORLDS.map(function (w, i) {
@@ -24,6 +24,7 @@ FB.WorldsScene = class extends Phaser.Scene {
     this.focus = new FB.Focus(items, { start: start, onSelect: function (it) { self.open(it.world); } }).bindPointer();
     this.hero = FB.Character(this, 260, 1065, 290, { bubbleAt: { x: 760, y: 900, w: 700 }, bubbleSize: 38 });
     this.time.delayedCall(400, function () { self.hero.say('לאן נצא היום? בחרו עולם!', 3200); });
+    FB.CornerBar.touch(this, ['home', 'sound']);                   // small corner buttons (touch / mouse)
     FB.Remote.set(function (a) {
       if (a === 'BACK') { FB.Audio.sfx('back'); FB.go(self, 'Title'); return; }
       self.focus.handle(a);

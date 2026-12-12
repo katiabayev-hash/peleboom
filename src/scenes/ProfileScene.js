@@ -38,6 +38,7 @@ FB.ProfileScene = class extends Phaser.Scene {
     if (this.p.age) { start = items.indexOf(this.goBtn); }
     this.focus = new FB.Focus(items, { start: start, onSelect: function (it) { self.pick(it); } }).bindPointer();
     this.refresh();
+    FB.CornerBar.touch(this, ['home', 'sound']);                   // small corner buttons (touch / mouse)
     FB.Remote.set(function (a) {
       if (a === 'BACK') { FB.Audio.sfx('back'); FB.go(self, 'Title'); return; }
       self.focus.handle(a);
@@ -53,7 +54,8 @@ FB.ProfileScene = class extends Phaser.Scene {
     }
     this.ages.forEach(function (it) { if (it.value === self.p.age) mark(it); });
     this.diffs.forEach(function (it) { if (it.value === self.p.diff) mark(it); });
-    this.readBtn.label.setText('הקראה בקול: ' + (this.p.read ? 'פועלת' : 'כבויה'));
+    var always = this.p.age === 'little';                             // ages 3-5: read-aloud is always on
+    this.readBtn.label.setText(always ? 'הקראה בקול: תמיד' : 'הקראה בקול: ' + (this.p.read ? 'פועלת' : 'כבויה'));
     this.goBtn.obj.setAlpha(this.p.age ? 1 : 0.5);
   }
   pick(it) {
@@ -67,10 +69,11 @@ FB.ProfileScene = class extends Phaser.Scene {
       p.diff = it.value;
       this.focus.set(this.focus.items.indexOf(this.goBtn));
     } else if (it.kind === 'read') {
+      if (p.age === 'little') { it.shake(); this.hero.say('בגיל הזה אני תמיד מקריא לכם!', 2200); return; }
       p.read = !p.read;
     } else if (it.kind === 'go') {
       if (!p.age) { this.hero.say('קודם בחרו גיל!', 2000); this.hero.think(); this.focus.set(0); return; }
-      FB.Save.setProfile({ age: p.age, diff: p.diff, read: p.read });
+      FB.Save.setProfile({ age: p.age, diff: p.diff, read: p.age === 'little' ? true : p.read });
       FB.go(this, this.next);
       return;
     }

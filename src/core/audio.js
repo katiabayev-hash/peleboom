@@ -79,7 +79,13 @@ FB.Audio = {
   },
   // ---- שאלולי's recorded voice (Gemini "Leda", same voice as the series) ----
   // FB.VOICE (assets/voice/manifest.js) maps each sentence to its file id.
-  _el: null, _queue: [], _token: 0,
+  _el: null, _queue: [], _token: 0, _talk: 0,
+  // true while שאלולי is still speaking (a recorded line or the device voice)
+  talking: function () {
+    var tts = false;
+    try { tts = 'speechSynthesis' in window && window.speechSynthesis.speaking; } catch (e) {}
+    return this._talk === this._token && this._talk > 0 || tts;
+  },
   voice: function (id) { this.playIds([id]); },
   // Plays sentences one after another; sentences without a recording are skipped.
   lines: function (texts) {
@@ -94,12 +100,19 @@ FB.Audio = {
     if (!this._el) this._el = new Audio();
     var el = this._el;
     var k = 0;
+    self._talk = token;
+    function stop() { if (self._talk === token) self._talk = 0; }
     function next() {
-      if (token !== self._token || k >= ids.length) return;
+      if (token !== self._token) return;
+      if (k >= ids.length) { stop(); return; }
       el.src = 'assets/voice/' + ids[k++] + '.mp3';
       el.onended = function () { setTimeout(next, 180); };
+      el.onerror = function () { setTimeout(next, 0); };
       var p = el.play();
-      if (p && p.catch) p.catch(function () {});
+      if (p && p.then) p.then(function () { self.blocked = false; }, function (e) {
+        if (token !== self._token) return;                          // replaced by a newer line: fine
+        self.blocked = true; stop();                                // sound blocked: nothing is being said
+      });
     }
     next();
   },
@@ -128,7 +141,7 @@ FB.Audio = {
     } catch (e) {}
   },
   hush: function () {
-    this._token++;
+    this._token++; this._talk = 0;
     if (this._el) { try { this._el.pause(); } catch (e) {} }
     try { window.speechSynthesis.cancel(); } catch (e) {}
   }

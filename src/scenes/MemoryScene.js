@@ -16,13 +16,14 @@ FB.MemoryScene = class extends Phaser.Scene {
     this.cameras.main.fadeIn(250, 27, 15, 74);
     FB.BG.add(this, this.w.bg || 'worlds');
     FB.text(this, FB.W - 120, 80, this.lv.name, 44, '#fff4c2', { fontStyle: '700' }).setOrigin(1, 0.5);
-    this.info = FB.text(this, 60, 80, '', 40, '#ffffff', { fontStyle: '700' }).setOrigin(0, 0.5);
+    this.info = FB.text(this, 260, 80, '', 40, '#ffffff', { fontStyle: '700' }).setOrigin(0, 0.5);
     this.updateInfo();
 
     this.cards = this.deal();
     this.focus = new FB.Focus(this.cards, { onSelect: function (it) { self.flip(it); } }).bindPointer();
     this.hero = FB.Character(this, 210, 1065, 300, { bubbleAt: { x: 240, y: 520, w: 420 }, bubbleSize: 34 });
 
+    FB.CornerBar.touch(this, ['home', 'sound']);                   // small corner buttons (touch / mouse)
     FB.Remote.set(function (a) {
       if (a === 'BACK') { self.askExit(); return; }
       if (self.done) return;

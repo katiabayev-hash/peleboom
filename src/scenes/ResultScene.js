@@ -63,6 +63,7 @@ FB.ResultScene = class extends Phaser.Scene {
       self.hero.cheer();
       self.hero.say(d.recovered > 0 ? 'ראיתם? גם כשטועים, אפשר ללמוד משהו חדש!' : 'הסקרנות שלכם היא כוח-על!');
     });
+    FB.CornerBar.touch(this, ['home', 'sound']);                   // small corner buttons (touch / mouse)
     FB.Remote.set(function (a) {
       if (a === 'BACK') { FB.Audio.sfx('back'); FB.go(self, 'Levels', { world: d.world }); return; }
       self.focus.handle(a);

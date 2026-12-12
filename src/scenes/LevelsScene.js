@@ -32,6 +32,7 @@ FB.LevelsScene = class extends Phaser.Scene {
     this.focus = new FB.Focus(items, { start: start, onSelect: function (it) { self.play(it); } }).bindPointer();
     this.hero = FB.Character(this, 1700, 1065, 260, { bubbleAt: { x: 1100, y: 930, w: 760 }, bubbleSize: 38 });
     this.time.delayedCall(400, function () { self.hero.say(start === 0 ? (self.w.intro || 'מוכנים? יוצאים לדרך!') : 'כל הכבוד! שלב חדש נפתח!', 3000); });
+    FB.CornerBar.touch(this, ['home', 'sound']);                   // small corner buttons (touch / mouse)
     FB.Remote.set(function (a) {
       if (a === 'BACK') { FB.Audio.sfx('back'); FB.go(self, 'Worlds', { world: self.w.id }); return; }
       self.focus.handle(a);

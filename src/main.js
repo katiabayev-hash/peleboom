@@ -69,6 +69,7 @@
   checkTurn();
   window.addEventListener('resize', function () { checkTurn(); });
   window.addEventListener('resize', refit);
+  try { if (localStorage.getItem('pb_sound') === '0') FB.Audio.on = false; } catch (e) {}
   window.addEventListener('orientationchange', function () { setTimeout(refit, 300); });
 
   function start() {
