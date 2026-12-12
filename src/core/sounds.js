@@ -25,5 +25,9 @@ FB.PICS = {
   p_rain: 'Cloud with rain', p_wind: 'Wind face', p_storm: 'Cloud with lightning', p_snow: 'Snowflake', p_sun: 'Sun', p_rainbow: 'Rainbow',
   p_volcano: 'Volcano', p_rock: 'Rock', p_drop: 'Droplet', p_mountain: 'Snow-capped mountain', p_wave: 'Water wave', p_fire: 'Fire',
   s_moon: 'Full moon', s_star: 'Star', s_earth: 'Globe showing europe-africa', s_saturn: 'Ringed planet', s_rocket: 'Rocket',
-  s_astronaut: 'Astronaut', s_cook: 'Cook', s_doctor: 'Health worker', s_bike: 'Bicycle', s_boat: 'Sailboat', s_bulb: 'Light bulb'
+  s_astronaut: 'Astronaut', s_cook: 'Cook', s_doctor: 'Health worker', s_bike: 'Bicycle', s_boat: 'Sailboat', s_bulb: 'Light bulb',
+  b_eye: 'Eye', b_ear: 'Ear', b_nose: 'Nose', b_tongue: 'Tongue', b_mouth: 'Mouth', b_hand: 'Raised hand', b_foot: 'Foot', b_leg: 'Leg',
+  b_muscle: 'Flexed biceps', b_tooth: 'Tooth', b_brain: 'Brain', b_heart: 'Anatomical heart', b_lungs: 'Lungs', b_bone: 'Bone',
+  b_blood: 'Drop of blood', b_apple: 'Red apple', b_carrot: 'Carrot', b_broccoli: 'Broccoli', b_lollipop: 'Lollipop', b_candy: 'Candy',
+  b_milk: 'Glass of milk', b_bread: 'Bread', b_water: 'Potable water', b_toothbrush: 'Toothbrush', b_soap: 'Soap', b_bed: 'Bed', b_glasses: 'Glasses'
 };

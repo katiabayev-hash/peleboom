@@ -12,9 +12,13 @@ FB.WorldsScene = class extends Phaser.Scene {
 
     var start = 0;
     var items = FB.WORLDS.map(function (w, i) {
-      var n = FB.WORLDS.length, gap = Math.min(318, 1740 / n);
-      var x = FB.W / 2 + ((n - 1) / 2 - i) * gap;           // first world on the right (RTL), all worlds fit on the screen
-      var it = FB.Card(self, x, 540, gap - 28, 420, { color: w.color, icon: w.icon, iconSize: 130, label: w.name, labelSize: 36,
+      // up to 6 worlds: one row. More: two rows (the top row gets the extra one), so names never break mid-word.
+      var n = FB.WORLDS.length, rows = n > 6 ? 2 : 1, per = Math.ceil(n / rows);
+      var row = Math.floor(i / per), col = i - row * per, inRow = row === 0 ? per : n - per;
+      var gap = rows === 2 ? 360 : Math.min(318, 1740 / n), cw = rows === 2 ? 320 : gap - 28, ch = rows === 2 ? 300 : 420;
+      var x = FB.W / 2 + ((inRow - 1) / 2 - col) * gap;       // first world on the right (RTL)
+      var y = rows === 2 ? 400 + row * 340 : 540;
+      var it = FB.Card(self, x, y, cw, ch, { color: w.color, icon: w.icon, iconSize: rows === 2 ? 110 : 130, label: w.name, labelSize: 36,
         sub: w.open ? '' : 'בקרוב', locked: !w.open, iconOpt: { bg: w.color } });
       it.world = w;
       if (data && data.world === w.id) start = i;
@@ -22,7 +26,7 @@ FB.WorldsScene = class extends Phaser.Scene {
       return it;
     });
     this.focus = new FB.Focus(items, { start: start, onSelect: function (it) { self.open(it.world); } }).bindPointer();
-    this.hero = FB.Character(this, 260, 1065, 290, { bubbleAt: { x: 760, y: 900, w: 700 }, bubbleSize: 38 });
+    this.hero = FB.Character(this, 260, 1065, 290, { bubbleAt: { x: 760, y: FB.WORLDS.length > 6 ? 985 : 900, w: 700 }, bubbleSize: 38 });
     this.time.delayedCall(400, function () { self.hero.say('לאן נצא היום? בחרו עולם!', 3200); });
     FB.CornerBar.touch(this, ['home', 'sound']);                   // small corner buttons (touch / mouse)
     FB.Remote.set(function (a) {

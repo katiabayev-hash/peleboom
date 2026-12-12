@@ -9,6 +9,7 @@ FB.BG = {
     dance:   ['#2a0b4a', '#7a1f8c', '#ff5f8f'],
     balloon: ['#2a6fd6', '#6cb8ff', '#d6f0ff'],
     adventure: ['#123a22', '#2f6b2f', '#c9963a'],
+    body:    ['#0b3a47', '#137a86', '#7fd6c8'],
     quiz:    ['#1a1150', '#33208f', '#4d7fdc'],
     result:  ['#3a1a7a', '#6a35c9', '#ff9a6e']
   },

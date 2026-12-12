@@ -28,6 +28,7 @@ var PB_FILES = [
   'src/data/memory.js',
   'src/data/balloons.js',
   'src/data/adventure.js',
+  'src/data/body.js',
   'src/scenes/BootScene.js',
   'src/scenes/TitleScene.js',
   'src/scenes/ProfileScene.js',
@@ -38,6 +39,7 @@ var PB_FILES = [
   'src/scenes/MemoryScene.js',
   'src/scenes/BalloonScene.js',
   'src/scenes/MazeScene.js',
+  'src/scenes/BodyScene.js',
   'src/scenes/ResultScene.js',
   'src/main.js'
 ];

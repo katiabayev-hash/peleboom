@@ -44,10 +44,17 @@ FB.WORLDS = [
       { name: 'מבוך היער', icon: 'leaf', type: 'maze' },
       { name: 'חידות בדרך', icon: 'magnifier', set: 'riddles', type: 'quiz' },
       { name: 'מבוך האוצר', icon: 'chest', type: 'maze', treasure: true }
+    ] },
+  { id: 'body', name: 'עולם גוף האדם', color: 0x17A398, icon: 'b_heart', open: true, bg: 'body',
+    intro: 'מוכנים? בואו נכיר את הגוף המופלא שלנו!',
+    levels: [
+      { name: 'החושים שלנו', icon: 'b_eye', set: 'senses', type: 'quiz' },
+      { name: 'איפה זה בגוף?', icon: 'b_hand', type: 'body' },
+      { name: 'גוף בריא', icon: 'b_apple', set: 'health', type: 'quiz' }
     ] }
 ];
 // Which scene plays a level of this type
-FB.sceneFor = function (type) { return { dance: 'Dance', memory: 'Memory', balloon: 'Balloon', maze: 'Maze' }[type] || 'Quiz'; };
+FB.sceneFor = function (type) { return { dance: 'Dance', memory: 'Memory', balloon: 'Balloon', maze: 'Maze', body: 'Body' }[type] || 'Quiz'; };
 FB.world = function (id) { for (var i = 0; i < FB.WORLDS.length; i++) if (FB.WORLDS[i].id === id) return FB.WORLDS[i]; return null; };
 
 // Seconds per question in the time challenge (no penalty when time runs out, only a speed bonus).

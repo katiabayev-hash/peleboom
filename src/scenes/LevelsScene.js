@@ -41,7 +41,7 @@ FB.LevelsScene = class extends Phaser.Scene {
   // The path between the levels, in the world's own style: paw prints (nature), twinkling stars (space),
   // bubbles (science), music notes (dance). A soft wave runs along it toward the next level.
   trail(curve) {
-    var self = this, kind = { nature: 'paw', space: 'star', science: 'bubble', dance: 'note', words: 'card', balloons: 'balloon', adventure: 'map' }[this.w.id] || 'dot';
+    var self = this, kind = { nature: 'paw', space: 'star', science: 'bubble', dance: 'note', words: 'card', balloons: 'balloon', adventure: 'map', body: 'bubble' }[this.w.id] || 'dot';
     var pts = curve.getSpacedPoints(this.pos.length > 3 ? 34 : 26), marks = [], cards = this.pos;
     pts.forEach(function (pt, i) {
       if (i === 0 || i === pts.length - 1) return;

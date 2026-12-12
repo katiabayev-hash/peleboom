@@ -122,18 +122,7 @@ FB.QuizScene = class extends Phaser.Scene {
 
   // about how long שאלולי needs to say a text (Leda speaks ~13 letters a second) + a breath
   talkMs(t) { return t.replace(/\s+/g, '').length * 80 + 1400; }
-  // Goes on only after שאלולי has finished the whole explanation (at least minMs, a short breath after the last word).
-  // Without sound the text-length estimate is the wait; a stuck voice never holds the game more than 30 s.
-  afterTalk(minMs, estMs, texts, cb) {
-    var self = this, t0 = this.time.now, quiet = 0;
-    var ev = this.time.addEvent({ delay: 200, loop: true, callback: function () {
-      var t = self.time.now - t0;
-      quiet = FB.Audio.talking() ? 0 : quiet + 200;
-      var V = FB.VOICE || {}, heard = FB.Audio.on && !FB.Audio.blocked && texts.every(function (s) { return !s || V[s]; });   // every sentence has a recording
-      var done = t >= minMs && (heard ? quiet >= 900 && t >= 1200 : t >= estMs);
-      if (done || t > 30000) { ev.remove(false); cb(); }
-    } });
-  }
+  afterTalk(minMs, estMs, texts, cb) { FB.afterTalk(this, minMs, estMs, texts, cb); }
 
   answer(it) {
     if (it.isReplay) {                                          // listen again

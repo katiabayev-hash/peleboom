@@ -38,6 +38,7 @@ FB.ResultScene = class extends Phaser.Scene {
       onUpdate: function (tw) { scoreT.setText('ניקוד: ' + Math.round(tw.getValue())); } });
     if (d.memory) FB.text(this, 1100, 615, 'מצאתם ' + d.memory.pairs + ' זוגות ב-' + d.memory.tries + ' ניסיונות', 36, '#fff4c2', { fontStyle: '700' });
     else if (d.maze) FB.text(this, 1100, 615, (d.maze.treasure ? 'מצאתם את האוצר ב-' : 'הגעתם לכוכב ב-') + d.maze.steps + ' צעדים (הדרך הקצרה: ' + d.maze.best + ')', 36, '#fff4c2', { fontStyle: '700' });
+    else if (d.body) FB.text(this, 1100, 615, 'מצאתם ' + d.body.found + ' חלקים בגוף, ' + d.firstTry + ' מתוך ' + d.total + ' בלי טעות', 36, '#fff4c2', { fontStyle: '700' });
     else if (d.balloon) FB.text(this, 1100, 615, 'פוצצתם ' + d.balloon.popped + ' בלונים, ' + d.firstTry + ' מתוך ' + d.total + ' סיבובים בלי טעות', 36, '#fff4c2', { fontStyle: '700' });
     else if (!d.dance) FB.text(this, 1100, 615, d.firstTry + ' מתוך ' + d.total + ' בניסיון הראשון', 36, '#fff4c2', { fontStyle: '700' });
 

@@ -27,6 +27,7 @@ FB.Scenery.SCENES = {
   rainbow: { sky: 'rainbow', sun: true, clouds: 1, rainbow: 1 },
   double:  { sky: 'rain', sun: true, clouds: 1, rain: 0.3, rainbow: 2 },
   prism:   { sky: 'lab', prism: true, stars: 12 },
+  body:    { sky: 'lab', stars: 14 },
   drop:    { sky: 'lab', drop: true, stars: 12 },
   scatter: { sky: 'day', sun: true, air: true },
   sea:     { sky: 'sea', sun: true, sea: true, clouds: 1 },

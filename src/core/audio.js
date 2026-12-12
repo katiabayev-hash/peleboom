@@ -146,3 +146,20 @@ FB.Audio = {
     try { window.speechSynthesis.cancel(); } catch (e) {}
   }
 };
+
+// Calls cb only after שאלולי has finished speaking (at least minMs, and a short breath after the last word).
+// texts = the sentences being said: when one has no recording (or sound is off/blocked) the estimate estMs is the wait.
+// A stuck voice never holds the game more than 30 s.
+FB.afterTalk = function (scene, minMs, estMs, texts, cb) {
+  var t0 = scene.time.now, quiet = 0;
+  var ev = scene.time.addEvent({ delay: 200, loop: true, callback: function () {
+    var t = scene.time.now - t0;
+    quiet = FB.Audio.talking() ? 0 : quiet + 200;
+    var V = FB.VOICE || {}, heard = FB.Audio.on && !FB.Audio.blocked && texts.every(function (s) { return !s || V[s]; });
+    var done = t >= minMs && (heard ? quiet >= 900 && t >= 1200 : t >= estMs);
+    if (done || t > 30000) { ev.remove(false); cb(); }
+  } });
+  return ev;
+};
+// a reading-speed estimate for a sentence, in ms
+FB.talkMs = function (t) { return String(t || '').replace(/\s+/g, '').length * 80 + 1400; };
