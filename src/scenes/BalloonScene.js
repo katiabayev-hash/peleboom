@@ -229,7 +229,7 @@ FB.BalloonScene = class extends Phaser.Scene {
     this.left--;
     this.updateInfo();
     if (this.left > 0) {
-      FB.Audio.sfx('star');
+      this.time.delayedCall(120, function () { FB.Audio.sfx('correct'); });
       this.hero.say(FB.BALLOON_LINES.more, 1800);
       return;
     }

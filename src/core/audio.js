@@ -32,16 +32,43 @@ FB.Audio = {
     src.buffer = buf; f.type = 'bandpass'; f.frequency.value = freq || 2000; g.gain.value = vol || 0.3;
     src.connect(f); f.connect(g); g.connect(c.destination); src.start();
   },
+  // soft brass-like note: sawtooth through a low-pass filter; slideTo bends the pitch, wobble adds a sad vibrato
+  horn: function (freq, start, len, vol, slideTo, wobble) {
+    var c = this.ctx, t = c.currentTime + start;
+    var o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.linearRampToValueAtTime(slideTo, t + len);
+    if (wobble) {
+      var l = c.createOscillator(), lg = c.createGain();
+      l.frequency.value = 7; lg.gain.value = 9; l.connect(lg); lg.connect(o.frequency);
+      l.start(t + len * 0.3); l.stop(t + len + 0.05);
+    }
+    f.type = 'lowpass'; f.frequency.value = 1400; f.Q.value = 2;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol || 0.1, t + 0.03);
+    g.gain.setValueAtTime(vol || 0.1, t + len * 0.7);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    o.connect(f); f.connect(g); g.connect(c.destination);
+    o.start(t); o.stop(t + len + 0.05);
+  },
   sfx: function (name) {
     if (!this.on || !this.ctx) return;
-    var T = this.tone.bind(this);
+    var T = this.tone.bind(this), self = this;
     switch (name) {
       case 'move': T(880, 0, 0.06, 'triangle', 0.08); break;
       case 'edge': T(330, 0, 0.07, 'sine', 0.06); break;
       case 'select': T(660, 0, 0.08, 'triangle', 0.14); T(990, 0.07, 0.12, 'triangle', 0.14); break;
       case 'back': T(660, 0, 0.07, 'triangle', 0.1); T(440, 0.06, 0.1, 'triangle', 0.1); break;
-      case 'correct': [523, 659, 784, 1046].forEach(function (f, i) { T(f, i * 0.08, 0.22, 'triangle', 0.16); }); break;
-      case 'wrong': T(392, 0, 0.16, 'sine', 0.14); T(349, 0.14, 0.24, 'sine', 0.12); break;   // soft, never harsh
+      case 'correct':          // victory: quick rising fanfare, then a bright held chord with a sparkle on top
+        [523, 659, 784].forEach(function (f, i) { T(f, i * 0.085, 0.16, 'triangle', 0.17); self.horn(f, i * 0.085, 0.14, 0.05); });
+        [1046, 1318, 784].forEach(function (f) { T(f, 0.27, 0.6, 'triangle', 0.13); self.horn(f, 0.27, 0.55, 0.04); });
+        [2093, 2637, 3136].forEach(function (f, i) { T(f, 0.34 + i * 0.06, 0.3, 'sine', 0.05); });
+        break;
+      case 'wrong':            // the funny "wah wah wah waaah" of a cartoon trombone: clearly a miss, never scary
+        self.horn(392, 0, 0.2, 0.12, 380); self.horn(370, 0.24, 0.2, 0.12, 360); self.horn(349, 0.48, 0.2, 0.12, 340);
+        self.horn(330, 0.72, 0.62, 0.13, 290, true);
+        break;
       case 'star': [1318, 1568, 2093].forEach(function (f, i) { T(f, i * 0.05, 0.25, 'sine', 0.1); }); break;
       case 'tick': T(1200, 0, 0.03, 'square', 0.03); break;
       case 'win': [523, 659, 784, 659, 784, 1046].forEach(function (f, i) { T(f, i * 0.11, 0.3, 'triangle', 0.15); }); break;
