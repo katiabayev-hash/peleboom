@@ -133,6 +133,14 @@ FB.Icon = function (scene, type, x, y, s, opt) {
       g.fillStyle(C.pink, 1).fillCircle(-r * 0.28, -r * 0.15, r * 0.36).fillCircle(r * 0.28, -r * 0.15, r * 0.36);
       g.fillTriangle(-r * 0.62, 0, r * 0.62, 0, 0, r * 0.7);
       break;
+    case 'balloon':          // three balloons on strings
+      [[-r * 0.38, -r * 0.12, C.red], [r * 0.38, -r * 0.18, C.yellow], [0, -r * 0.4, C.sky]].forEach(function (b) {
+        g.lineStyle(s * 0.025, 0xffffff, 0.9).lineBetween(b[0], b[1] + r * 0.36, 0, r * 0.9);
+        g.fillStyle(b[2], 1).fillEllipse(b[0], b[1], r * 0.62, r * 0.74);
+        g.fillTriangle(b[0] - r * 0.06, b[1] + r * 0.4, b[0] + r * 0.06, b[1] + r * 0.4, b[0], b[1] + r * 0.33);
+        g.fillStyle(0xffffff, 0.45).fillEllipse(b[0] - r * 0.1, b[1] - r * 0.14, r * 0.14, r * 0.22);
+      });
+      break;
   }
   return c;
 };

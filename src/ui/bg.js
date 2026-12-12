@@ -7,6 +7,7 @@ FB.BG = {
     nature:  ['#0c3b2a', '#1f7a4c', '#7fd18a'],
     space:   ['#05051a', '#1b1550', '#4a3aa8'],
     dance:   ['#2a0b4a', '#7a1f8c', '#ff5f8f'],
+    balloon: ['#2a6fd6', '#6cb8ff', '#d6f0ff'],
     quiz:    ['#1a1150', '#33208f', '#4d7fdc'],
     result:  ['#3a1a7a', '#6a35c9', '#ff9a6e']
   },

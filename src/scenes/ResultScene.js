@@ -37,6 +37,7 @@ FB.ResultScene = class extends Phaser.Scene {
     this.tweens.addCounter({ from: 0, to: d.score, duration: 1200, delay: 400,
       onUpdate: function (tw) { scoreT.setText('ניקוד: ' + Math.round(tw.getValue())); } });
     if (d.memory) FB.text(this, 1100, 615, 'מצאתם ' + d.memory.pairs + ' זוגות ב-' + d.memory.tries + ' ניסיונות', 36, '#fff4c2', { fontStyle: '700' });
+    else if (d.balloon) FB.text(this, 1100, 615, 'פוצצתם ' + d.balloon.popped + ' בלונים, ' + d.firstTry + ' מתוך ' + d.total + ' סיבובים בלי טעות', 36, '#fff4c2', { fontStyle: '700' });
     else if (!d.dance) FB.text(this, 1100, 615, d.firstTry + ' מתוך ' + d.total + ' בניסיון הראשון', 36, '#fff4c2', { fontStyle: '700' });
 
     fresh.forEach(function (id, i) {
@@ -68,7 +69,7 @@ FB.ResultScene = class extends Phaser.Scene {
   }
   choose(id, d) {
     FB.Audio.sfx('select');
-    var w = FB.world(d.world), sc = function (i) { return w.levels[i] && w.levels[i].type === 'dance' ? 'Dance' : 'Quiz'; };
+    var w = FB.world(d.world), sc = function (i) { return FB.sceneFor(w.levels[i] && w.levels[i].type); };
     if (id === 'next') FB.go(this, sc(d.level + 1), { world: d.world, level: d.level + 1 });
     else if (id === 'again') FB.go(this, sc(d.level), { world: d.world, level: d.level });
     else FB.go(this, 'Worlds', { world: d.world });

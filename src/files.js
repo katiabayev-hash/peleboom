@@ -25,6 +25,7 @@ var PB_FILES = [
   'src/data/space.js',
   'src/data/dance.js',
   'src/data/memory.js',
+  'src/data/balloons.js',
   'src/scenes/BootScene.js',
   'src/scenes/TitleScene.js',
   'src/scenes/ProfileScene.js',
@@ -33,6 +34,7 @@ var PB_FILES = [
   'src/scenes/QuizScene.js',
   'src/scenes/DanceScene.js',
   'src/scenes/MemoryScene.js',
+  'src/scenes/BalloonScene.js',
   'src/scenes/ResultScene.js',
   'src/main.js'
 ];

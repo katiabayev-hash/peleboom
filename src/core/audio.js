@@ -24,6 +24,14 @@ FB.Audio = {
     o.connect(g); g.connect(c.destination);
     o.start(t); o.stop(t + len + 0.05);
   },
+  // short burst of filtered noise (balloon pop)
+  noise: function (len, vol, freq) {
+    var c = this.ctx, n = Math.floor(c.sampleRate * len), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+    for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+    var src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    src.buffer = buf; f.type = 'bandpass'; f.frequency.value = freq || 2000; g.gain.value = vol || 0.3;
+    src.connect(f); f.connect(g); g.connect(c.destination); src.start();
+  },
   sfx: function (name) {
     if (!this.on || !this.ctx) return;
     var T = this.tone.bind(this);
@@ -38,6 +46,7 @@ FB.Audio = {
       case 'tick': T(1200, 0, 0.03, 'square', 0.03); break;
       case 'win': [523, 659, 784, 659, 784, 1046].forEach(function (f, i) { T(f, i * 0.11, 0.3, 'triangle', 0.15); }); break;
       case 'locked': T(300, 0, 0.12, 'sine', 0.1); T(300, 0.15, 0.12, 'sine', 0.1); break;
+      case 'pop': this.noise(0.09, 0.35, 2400); T(1400, 0, 0.05, 'triangle', 0.08); T(700, 0.02, 0.08, 'sine', 0.06); break;   // a balloon bursting
     }
   },
   // ---- שאלולי's recorded voice (Gemini "Leda", same voice as the series) ----
