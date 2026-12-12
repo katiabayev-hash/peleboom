@@ -43,6 +43,31 @@
     FB.fitStage();
     if (FB.game && FB.game.scale) FB.game.scale.refresh();
   }
+  // Phones: the game is wide. Held upright -> a "turn the phone" screen; the first tap asks for full screen in landscape
+  // (works on Android; iPhone ignores it, then the turn screen stays until the phone is turned). TVs and computers never see it.
+  var phone = ('ontouchstart' in window || navigator.maxTouchPoints > 0) && !FB.isTV && Math.min(screen.width, screen.height) < 820;
+  var skipped = false;
+  function checkTurn() {
+    var box = document.getElementById('pb-rotate');
+    if (!box) return;
+    box.style.display = phone && !skipped && window.innerHeight > window.innerWidth ? 'block' : 'none';
+  }
+  if (phone) {
+    var askLandscape = function () {
+      document.removeEventListener('touchend', askLandscape, true);
+      var de = document.documentElement, fs = de.requestFullscreen || de.webkitRequestFullscreen;
+      try {
+        var p = fs && fs.call(de);
+        var lock = function () { try { var q = screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape'); if (q && q.catch) q.catch(function () {}); } catch (e) {} };
+        if (p && p.then) p.then(lock, function () {}); else lock();
+      } catch (e) {}
+    };
+    document.addEventListener('touchend', askLandscape, true);
+    var skip = document.getElementById('pb-rotate-skip');
+    if (skip) skip.addEventListener('click', function (e) { e.stopPropagation(); skipped = true; checkTurn(); });
+  }
+  checkTurn();
+  window.addEventListener('resize', function () { checkTurn(); });
   window.addEventListener('resize', refit);
   window.addEventListener('orientationchange', function () { setTimeout(refit, 300); });
 
