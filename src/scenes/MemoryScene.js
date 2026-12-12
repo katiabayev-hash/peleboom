@@ -1,24 +1,6 @@
 // Memory game: find the pairs. Cards are the same 3D pictures as the quiz (assets/pic).
 // How many pairs depends on the player's age AND the chosen difficulty (FB.MEMORY_PAIRS).
 // Remote: arrows move between cards, OK turns a card. Mouse / touch also work.
-FB.MEMORY_PAIRS = {            // [easy, normal, challenge]
-  little: [2, 3, 4],
-  kids:   [3, 4, 6],
-  big:    [4, 6, 8],
-  pro:    [6, 8, 10]
-};
-FB.MEMORY_PEEK = { little: 2600, kids: 1900, big: 1200, pro: 0 };   // all cards shown face up for a moment at the start
-// Picture sets (key in FB.PICS -> Hebrew name, said when a pair is found)
-FB.MEMORY_SETS = {
-  animals: { a_dog: 'כלב', a_cat: 'חתול', a_cow: 'פרה', a_rooster: 'תרנגול', a_duck: 'ברווז', a_pig: 'חזיר', a_horse: 'סוס', a_sheep: 'כבשה',
-    a_frog: 'צפרדע', a_owl: 'ינשוף', a_lion: 'אריה', a_monkey: 'קוף', a_elephant: 'פיל', a_bee: 'דבורה', a_wolf: 'זאב', a_peacock: 'טווס',
-    a_dolphin: 'דולפין', a_whale: 'לווייתן', a_parrot: 'תוכי', a_fish: 'דג', a_snake: 'נחש', a_bird: 'ציפור', a_gorilla: 'גורילה' },
-  nature: { p_rain: 'גשם', p_wind: 'רוח', p_storm: 'סערה', p_snow: 'שלג', p_sun: 'שמש', p_rainbow: 'קשת', p_volcano: 'הר געש',
-    p_rock: 'סלע', p_drop: 'טיפה', p_mountain: 'הר', p_wave: 'גל', p_fire: 'אש' },
-  space: { s_moon: 'ירח', s_star: 'כוכב', s_earth: 'כדור הארץ', s_saturn: 'שבתאי', s_rocket: 'טיל', s_astronaut: 'אסטרונאוט',
-    s_bike: 'אופניים', s_boat: 'סירה', s_bulb: 'נורה', p_sun: 'שמש', a_bird: 'ציפור' }
-};
-
 FB.MemoryScene = class extends Phaser.Scene {
   constructor() { super('Memory'); }
   create(data) {
@@ -48,13 +30,13 @@ FB.MemoryScene = class extends Phaser.Scene {
     });
 
     var peek = FB.MEMORY_PEEK[this.age] || 0;
-    this.hero.say(peek ? 'הסתכלו טוב וזכרו איפה כל תמונה!' : 'מצאו את כל הזוגות! הפכו שני קלפים בכל פעם.', peek ? peek + 600 : 3200);
+    this.hero.say(peek ? FB.MEMORY_LINES.peek : FB.MEMORY_LINES.start, peek ? peek + 600 : 3200);
     this.time.delayedCall(500, function () {
       if (!peek) { self.busy = false; return; }
       self.cards.forEach(function (c, i) { self.time.delayedCall(i * 40, function () { self.turn(c, true); }); });
       self.time.delayedCall(500 + peek, function () {
         self.cards.forEach(function (c) { self.turn(c, false); });
-        self.time.delayedCall(350, function () { self.busy = false; self.hero.say('עכשיו מצאו את הזוגות!', 2200); });
+        self.time.delayedCall(350, function () { self.busy = false; self.hero.say(FB.MEMORY_LINES.go, 2200); });
       });
     });
   }
@@ -116,7 +98,7 @@ FB.MemoryScene = class extends Phaser.Scene {
         FB.Audio.sfx('wrong');
         a.shake(); b.shake();
         self.turn(a, false); self.turn(b, false);
-        if (self.misses % 4 === 0) { self.hero.think(); self.hero.say('כמעט! נסו לזכור איפה ראיתם כל תמונה.', 2400); }
+        if (self.misses % 4 === 0) { self.hero.think(); self.hero.say(FB.MEMORY_LINES.hint, 2400); }
         self.time.delayedCall(260, function () { self.busy = false; });
       });
     }
@@ -152,7 +134,7 @@ FB.MemoryScene = class extends Phaser.Scene {
     var self = this;
     this.done = true;
     this.cards.forEach(function (c, i) { self.tweens.add({ targets: c.obj, y: c.y - 30, duration: 200, yoyo: true, delay: i * 50 }); });
-    this.time.delayedCall(700, function () { FB.Audio.sfx('win'); self.hero.say('מצאתם את כל הזוגות! איזה זיכרון!', 2600); });
+    this.time.delayedCall(700, function () { FB.Audio.sfx('win'); self.hero.say(FB.MEMORY_LINES.win, 2600); });
     var extra = Math.max(0, this.misses - this.pairs);                  // a few misses are part of the game
     var firstTry = Math.max(0, this.pairs - extra);
     var score = Math.max(this.pairs * 30, this.pairs * 100 - this.misses * 15);
