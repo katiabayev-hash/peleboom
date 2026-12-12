@@ -65,6 +65,7 @@ FB.Audio = {
         [1046, 1318, 784].forEach(function (f) { T(f, 0.27, 0.6, 'triangle', 0.13); self.horn(f, 0.27, 0.55, 0.04); });
         [2093, 2637, 3136].forEach(function (f, i) { T(f, 0.34 + i * 0.06, 0.3, 'sine', 0.05); });
         break;
+      case 'soft-wrong': T(392, 0, 0.16, 'sine', 0.14); T(349, 0.14, 0.24, 'sine', 0.12); break;   // gentle miss (memory game)
       case 'wrong':            // the funny "wah wah wah waaah" of a cartoon trombone: clearly a miss, never scary
         self.horn(392, 0, 0.2, 0.12, 380); self.horn(370, 0.24, 0.2, 0.12, 360); self.horn(349, 0.48, 0.2, 0.12, 340);
         self.horn(330, 0.72, 0.62, 0.13, 290, true);

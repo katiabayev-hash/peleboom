@@ -95,7 +95,7 @@ FB.MemoryScene = class extends Phaser.Scene {
     } else {
       this.misses++;
       this.time.delayedCall(950, function () {
-        FB.Audio.sfx('wrong');
+        FB.Audio.sfx('soft-wrong');               // a miss is part of the memory game: the gentle sound, not the trombone
         a.shake(); b.shake();
         self.turn(a, false); self.turn(b, false);
         if (self.misses % 4 === 0) { self.hero.think(); self.hero.say(FB.MEMORY_LINES.hint, 2400); }
