@@ -1,12 +1,25 @@
 // Start: wait for the Hebrew font (so text is drawn with Rubik), then launch Phaser.
 (function () {
+  // Which renderer: WebGL when it works well, otherwise Canvas (draws the same game, a bit slower).
+  // ?canvas=1 / ?webgl=1 force one. Old TV browsers (legacy build) and GPUs with small textures get Canvas.
+  FB.renderer = function () {
+    var q = location.search;
+    if (/[?&]canvas=1/.test(q)) return Phaser.CANVAS;
+    if (/[?&]webgl=1/.test(q)) return Phaser.WEBGL;
+    if (window.PB && PB.mode === 'legacy') return Phaser.CANVAS;
+    try {
+      var c = document.createElement('canvas'), g = c.getContext('webgl') || c.getContext('experimental-webgl');
+      if (!g || g.getParameter(g.MAX_TEXTURE_SIZE) < 2048) return Phaser.CANVAS;
+    } catch (e) { return Phaser.CANVAS; }
+    return Phaser.AUTO;
+  };
   function start() {
     var el = document.getElementById('loading');
     if (el) el.parentNode.removeChild(el);
     FB.platform.init();
     FB.Remote.init();
     FB.game = new Phaser.Game({
-      type: Phaser.AUTO,
+      type: FB.renderer(),
       parent: 'game',
       width: FB.W, height: FB.H,
       backgroundColor: '#1b0f4a',
@@ -27,7 +40,8 @@
   var done = false;
   function go() { if (!done) { done = true; start(); } }
   if (document.fonts && document.fonts.load) {
-    Promise.all(['500', '700', '800'].map(function (w) { return document.fonts.load(w + ' 40px Rubik', 'אבג 123'); })).then(go, go);
+    try { Promise.all(['500', '700', '800'].map(function (w) { return document.fonts.load(w + ' 40px Rubik', 'אבג 123'); })).then(go, go); }
+    catch (e) { go(); }
     setTimeout(go, 2500);          // never block on a slow TV
   } else go();
 })();

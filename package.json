@@ -13,5 +13,10 @@
   "dependencies": {
     "@fontsource/rubik": "^5.3.1",
     "phaser": "^3.90.0"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.29.19",
+    "@babel/preset-env": "^7.29.17",
+    "core-js-bundle": "^3.51.0"
   }
 }

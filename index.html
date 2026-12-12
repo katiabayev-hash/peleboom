@@ -13,47 +13,85 @@
   @font-face { font-family: 'Rubik'; font-weight: 800; src: url(fonts/rubik-latin-800-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2013-2014, U+2018-201E; }
   html, body { margin: 0; height: 100%; background: #1b0f4a; overflow: hidden; cursor: default; }
   #game { width: 100%; height: 100%; }
-  #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+  /* no 'inset' / flex-only layout: old TV browsers do not know them */
+  #loading { position: fixed; top: 0; left: 0; right: 0; bottom: 0; text-align: center; padding-top: 42vh;
              color: #ffd23f; font: 800 48px Rubik, Arial, sans-serif; }
+  #pb-error { display: none; position: fixed; top: 4%; left: 4%; right: 4%; bottom: 4%; z-index: 100; overflow: auto;
+              background: #fff7e6; color: #1b0f4a; border: 8px solid #ffd23f; border-radius: 24px; padding: 2.5% 3%;
+              font: 28px/1.45 Arial, sans-serif; direction: rtl; text-align: right; }
+  #pb-error h1 { margin: 0 0 12px; font-size: 44px; color: #c0306a; }
+  #pb-error pre { direction: ltr; text-align: left; white-space: pre-wrap; word-wrap: break-word; font: 22px/1.4 monospace;
+                  background: #1b0f4a; color: #ffe9a8; padding: 16px; border-radius: 12px; }
 </style>
 </head>
 <body>
 <div id="loading">פלאבום...</div>
 <div id="game"></div>
-<script src="vendor/phaser.min.js"></script>
-<script src="src/config.js"></script>
-<script src="src/platform/platforms.js"></script>
-<script src="src/core/remote.js"></script>
-<script src="src/core/focus.js"></script>
-<script src="src/core/save.js"></script>
-<script src="src/core/audio.js"></script>
-<script src="src/ui/bg.js"></script>
-<script src="src/ui/icons.js"></script>
-<script src="src/ui/card.js"></script>
-<script src="src/ui/character.js"></script>
-<script src="src/ui/dialog.js"></script>
-<script src="src/ui/banner.js"></script>
-<script src="src/ui/realtex.js"></script>
-<script src="src/ui/scenery.js"></script>
-<script src="src/core/nature.js"></script>
-<script src="src/core/music.js"></script>
-<script src="src/core/sounds.js"></script>
-<script src="assets/voice/manifest.js"></script>
-<script src="src/data/worlds.js"></script>
-<script src="src/data/sky.js"></script>
-<script src="src/data/nature.js"></script>
-<script src="src/data/space.js"></script>
-<script src="src/data/dance.js"></script>
-<script src="src/data/memory.js"></script>
-<script src="src/scenes/BootScene.js"></script>
-<script src="src/scenes/TitleScene.js"></script>
-<script src="src/scenes/ProfileScene.js"></script>
-<script src="src/scenes/WorldsScene.js"></script>
-<script src="src/scenes/LevelsScene.js"></script>
-<script src="src/scenes/QuizScene.js"></script>
-<script src="src/scenes/DanceScene.js"></script>
-<script src="src/scenes/MemoryScene.js"></script>
-<script src="src/scenes/ResultScene.js"></script>
-<script src="src/main.js"></script>
+<div id="pb-error"></div>
+<script>
+// ---- start-up guard (ES3 on purpose: it must run on the oldest TV browsers) ----
+// Collects errors and, if the game has not started, shows a clear message instead of an empty purple screen.
+var PB = { errors: [], ok: false, mode: '' };
+window.onerror = function (msg, src, line, col) {
+  PB.errors.push(String(msg) + '  @ ' + String(src || '').replace(location.href.replace(/[^\/]*$/, ''), '') + ':' + line + (col ? ':' + col : ''));
+  if (!PB.ok) PB.fail('שגיאת JavaScript');
+  return false;
+};
+PB.info = function () {
+  var gl = 'no', max = '';
+  try {
+    var c = document.createElement('canvas'), g = c.getContext('webgl') || c.getContext('experimental-webgl');
+    if (g) { gl = 'yes'; max = ' maxTexture=' + g.getParameter(g.MAX_TEXTURE_SIZE); }
+  } catch (e) { gl = 'error'; }
+  return 'mode: ' + PB.mode + '\nscreen: ' + screen.width + 'x' + screen.height + ' window: ' + window.innerWidth + 'x' + window.innerHeight +
+    ' dpr: ' + (window.devicePixelRatio || 1) + '\nWebGL: ' + gl + max + '\nbrowser: ' + navigator.userAgent;
+};
+PB.fail = function (title) {
+  var box = document.getElementById('pb-error');
+  if (!box) return;
+  var esc = function (t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
+  box.innerHTML = '<h1>פלאבום לא הצליח לעלות</h1><div>' + esc(title) + '. צלמו את המסך הזה ושלחו אותו, כדי שנוכל לתקן.</div>' +
+    '<div>אפשר לנסות את הגרסה לטלוויזיות ישנות: <b dir="ltr">is.gd/peleboomtv</b></div>' +
+    '<pre>' + esc(PB.errors.join('\n') || '(no error message)') + '\n\n' + esc(PB.info()) + '</pre>';
+  box.style.display = 'block';
+  var l = document.getElementById('loading'); if (l) l.style.display = 'none';
+};
+// The modern build needs ES2015+ (Phaser 3.90 and the game scenes). Old engines get the ES5 build in legacy/.
+PB.modern = function () {
+  if (/[?&]legacy=1/.test(location.search)) return false;
+  if (/[?&]modern=1/.test(location.search)) return true;
+  try { (new Function('"use strict"; class A { m() { return 1; } } let f = (x = 1) => x; const s = `x`; return new A().m() + f();'))(); }
+  catch (e) { return false; }
+  return typeof Promise !== 'undefined' && typeof Map !== 'undefined' && typeof Symbol !== 'undefined' && !!Object.assign && !!window.requestAnimationFrame;
+};
+// Loads the scripts one after the other (order matters), stops with a message if one fails.
+PB.load = function (list) {
+  var i = 0;
+  function next() {
+    if (i >= list.length) return;
+    var s = document.createElement('script'), src = list[i++];
+    s.src = src;
+    s.onload = next;
+    s.onerror = function () { PB.errors.push('could not load ' + src); PB.fail('קובץ לא נטען'); };
+    document.body.appendChild(s);
+  }
+  next();
+};
+// If nothing started after 25 s (a slow TV still downloads), say so.
+setTimeout(function () { if (!PB.ok) PB.fail('המשחק לא התחיל אחרי 25 שניות'); }, 25000);
+</script>
+<script src="src/files.js"></script>
+<script>
+(function () {
+  var list = [], i;
+  if (PB.modern()) { PB.mode = 'modern'; list = PB_FILES; }
+  else {
+    PB.mode = 'legacy';
+    list.push('legacy/polyfills.js');
+    for (i = 0; i < PB_FILES.length; i++) list.push(/^(vendor|src)\//.test(PB_FILES[i]) ? 'legacy/' + PB_FILES[i] : PB_FILES[i]);
+  }
+  PB.load(list);
+})();
+</script>
 </body>
 </html>

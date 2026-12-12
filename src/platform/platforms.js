@@ -2,15 +2,19 @@
 // Actions: UP DOWN LEFT RIGHT OK BACK
 (function () {
   var BASE = { 37: 'LEFT', 38: 'UP', 39: 'RIGHT', 40: 'DOWN', 13: 'OK' };
-  var BY_NAME = { ArrowLeft: 'LEFT', ArrowUp: 'UP', ArrowRight: 'RIGHT', ArrowDown: 'DOWN', Enter: 'OK',
-                  Escape: 'BACK', Backspace: 'BACK', GoBack: 'BACK', BrowserBack: 'BACK', XF86Back: 'BACK' };
+  var BY_NAME = { ArrowLeft: 'LEFT', ArrowUp: 'UP', ArrowRight: 'RIGHT', ArrowDown: 'DOWN', Enter: 'OK', Select: 'OK', Accept: 'OK',
+                  Left: 'LEFT', Up: 'UP', Right: 'RIGHT', Down: 'DOWN',            // old browsers' key names
+                  Escape: 'BACK', Esc: 'BACK', Backspace: 'BACK', GoBack: 'BACK', BrowserBack: 'BACK', XF86Back: 'BACK', Back: 'BACK' };
+  // Smart-TV browsers (no app package): their remotes send these. Used to switch on TV mode.
+  var TV_UA = /SmartTV|SMART-TV|Smart TV|Tizen|Web0S|WebOS|NetCast|HbbTV|VIDAA|Hisense|BRAVIA|AFT[A-Z]|Android TV|GoogleTV|CrKey|AppleTV|Roku|Opera TV|OMI\/|Viera|Philips|TPVision|Vewd|MStar|Linux armv7l.*Chrome|Fujicom/i;
 
   function merge(extra) { var m = {}, k; for (k in BASE) m[k] = BASE[k]; for (k in extra) m[k] = extra[k]; return m; }
 
   var P = {
     web: {
       name: 'web',
-      keys: merge({ 32: 'OK', 27: 'BACK', 8: 'BACK' }),
+      // 166 BrowserBack, 461 LG, 10009 Samsung, 4 Android back, 23 Android d-pad centre: TV browsers send these too
+      keys: merge({ 32: 'OK', 27: 'BACK', 8: 'BACK', 166: 'BACK', 461: 'BACK', 10009: 'BACK', 4: 'BACK', 23: 'OK' }),
       init: function () {},
       exit: function () { /* a browser tab cannot close itself: stay on the title screen */ }
     },
@@ -47,6 +51,8 @@
   }
 
   var p = P[detect()];
+  // TV mode: a TV app package, a smart-TV browser, or ?tv=1. Phones and computers stay exactly as they were.
+  FB.isTV = p.name !== 'web' || TV_UA.test(navigator.userAgent) || /[?&]tv=1/.test(location.search);
   p.action = function (e) {
     var a = p.keys[e.keyCode];
     if (!a && e.key) a = BY_NAME[e.key];
