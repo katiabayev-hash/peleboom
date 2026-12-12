@@ -13,7 +13,7 @@ FB.ResultScene = class extends Phaser.Scene {
     if (stars === 3 && FB.Save.award('three')) fresh.push('three');
     if (d.recovered > 0 && FB.Save.award('nevergiveup')) fresh.push('nevergiveup');
     var all = w.levels.every(function (l, i) { return FB.Save.level(w.id, i); });
-    if (all && FB.Save.award('skyexpert')) fresh.push('skyexpert');
+    if (all && w.id === 'science' && FB.Save.award('skyexpert')) fresh.push('skyexpert');   // this badge is for the science world only
 
     this.cameras.main.fadeIn(300, 27, 15, 74);
     FB.BG.add(this, 'result', 60);
@@ -37,6 +37,7 @@ FB.ResultScene = class extends Phaser.Scene {
     this.tweens.addCounter({ from: 0, to: d.score, duration: 1200, delay: 400,
       onUpdate: function (tw) { scoreT.setText('ניקוד: ' + Math.round(tw.getValue())); } });
     if (d.memory) FB.text(this, 1100, 615, 'מצאתם ' + d.memory.pairs + ' זוגות ב-' + d.memory.tries + ' ניסיונות', 36, '#fff4c2', { fontStyle: '700' });
+    else if (d.maze) FB.text(this, 1100, 615, (d.maze.treasure ? 'מצאתם את האוצר ב-' : 'הגעתם לכוכב ב-') + d.maze.steps + ' צעדים (הדרך הקצרה: ' + d.maze.best + ')', 36, '#fff4c2', { fontStyle: '700' });
     else if (d.balloon) FB.text(this, 1100, 615, 'פוצצתם ' + d.balloon.popped + ' בלונים, ' + d.firstTry + ' מתוך ' + d.total + ' סיבובים בלי טעות', 36, '#fff4c2', { fontStyle: '700' });
     else if (!d.dance) FB.text(this, 1100, 615, d.firstTry + ' מתוך ' + d.total + ' בניסיון הראשון', 36, '#fff4c2', { fontStyle: '700' });
 

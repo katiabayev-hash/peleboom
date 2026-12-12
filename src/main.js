@@ -13,7 +13,41 @@
     } catch (e) { return Phaser.CANVAS; }
     return Phaser.AUTO;
   };
+  // Screen fit. Phones and computers: the game fills the window (Phaser FIT keeps 16:9, centred).
+  // TVs: many TV browsers report a page wider than the picture they show, and TVs crop the edges (overscan),
+  // so the right side was cut. In TV mode the stage is measured from the smallest reliable size and kept
+  // inside a safe frame (default 92% of the screen, centred). ?safe=80..100 changes it and is remembered.
+  FB.safeArea = function () {
+    var m = /[?&]safe=(\d+)/.exec(location.search), v = null;
+    try {
+      if (m) { v = Math.max(70, Math.min(100, +m[1])); localStorage.setItem('pb_safe', String(v)); }
+      else if (localStorage.getItem('pb_safe')) v = +localStorage.getItem('pb_safe');
+    } catch (e) { if (m) v = Math.max(70, Math.min(100, +m[1])); }
+    if (v) return v / 100;
+    return FB.isTV ? 0.92 : 1;
+  };
+  FB.fitStage = function () {
+    var el = document.getElementById('game'), k = FB.safeArea();
+    if (!el) return;
+    if (k >= 1 && !FB.isTV) { el.style.left = '0px'; el.style.top = '0px'; el.style.width = '100%'; el.style.height = '100%'; return; }
+    var de = document.documentElement, big = 100000;
+    var vw = Math.min(window.innerWidth || big, de.clientWidth || big), vh = Math.min(window.innerHeight || big, de.clientHeight || big);
+    // a TV browser that says the page is wider than the screen: trust the screen (CSS pixels on most TVs)
+    if (window.screen && screen.width && screen.width < vw && screen.width >= 640) vw = screen.width;
+    if (window.screen && screen.height && screen.height < vh && screen.height >= 360) vh = screen.height;
+    var w = Math.floor(vw * k), h = Math.floor(vh * k);
+    el.style.width = w + 'px'; el.style.height = h + 'px';
+    el.style.left = Math.floor((vw - w) / 2) + 'px'; el.style.top = Math.floor((vh - h) / 2) + 'px';
+  };
+  function refit() {
+    FB.fitStage();
+    if (FB.game && FB.game.scale) FB.game.scale.refresh();
+  }
+  window.addEventListener('resize', refit);
+  window.addEventListener('orientationchange', function () { setTimeout(refit, 300); });
+
   function start() {
+    FB.fitStage();
     var el = document.getElementById('loading');
     if (el) el.parentNode.removeChild(el);
     FB.platform.init();
@@ -27,7 +61,7 @@
       input: { keyboard: false },          // keys go through FB.Remote / the platform layer
       render: { antialias: true },
       fps: { forceSetTimeOut: /[?&]loop=timeout/.test(location.search), target: 60 },   // test aid for hidden previews
-      scene: [FB.BootScene, FB.TitleScene, FB.ProfileScene, FB.WorldsScene, FB.LevelsScene, FB.QuizScene, FB.DanceScene, FB.MemoryScene, FB.BalloonScene, FB.ResultScene]
+      scene: [FB.BootScene, FB.TitleScene, FB.ProfileScene, FB.WorldsScene, FB.LevelsScene, FB.QuizScene, FB.DanceScene, FB.MemoryScene, FB.BalloonScene, FB.MazeScene, FB.ResultScene]
     });
     // ?fps=1 : frame-rate counter in the corner, to check how smooth the game runs on a real TV (60 = smooth, under 30 = heavy)
     if (/[?&]fps=1/.test(location.search)) {

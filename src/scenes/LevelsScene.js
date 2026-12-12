@@ -40,7 +40,7 @@ FB.LevelsScene = class extends Phaser.Scene {
   // The path between the levels, in the world's own style: paw prints (nature), twinkling stars (space),
   // bubbles (science), music notes (dance). A soft wave runs along it toward the next level.
   trail(curve) {
-    var self = this, kind = { nature: 'paw', space: 'star', science: 'bubble', dance: 'note', words: 'card', balloons: 'balloon' }[this.w.id] || 'dot';
+    var self = this, kind = { nature: 'paw', space: 'star', science: 'bubble', dance: 'note', words: 'card', balloons: 'balloon', adventure: 'map' }[this.w.id] || 'dot';
     var pts = curve.getSpacedPoints(this.pos.length > 3 ? 34 : 26), marks = [], cards = this.pos;
     pts.forEach(function (pt, i) {
       if (i === 0 || i === pts.length - 1) return;
@@ -71,6 +71,10 @@ FB.LevelsScene = class extends Phaser.Scene {
         g.fillStyle(i % 2 ? 0xB07CFF : 0xFF6FA8, 1).fillRoundedRect(-11, -14, 22, 28, 5);
         g.lineStyle(3, 0xffffff, 0.9).strokeRoundedRect(-11, -14, 22, 28, 5);
         c.setAngle(i % 2 ? 10 : -10);
+      } else if (kind === 'map') {                            // a treasure-map trail: brown dashes, a little x now and then
+        c.setRotation(ang);
+        if (i % 5 === 2) { g.lineStyle(5, 0xC0392B, 1).lineBetween(-9, -9, 9, 9).lineBetween(-9, 9, 9, -9); c.setRotation(0); }
+        else g.fillStyle(0xF4DFA8, 1).fillRoundedRect(-12, -4, 24, 8, 4);
       } else if (kind === 'balloon') {                        // little balloons on strings, swaying up and down
         var bc = [0xF0524D, 0xFFD23F, 0x48B4FF, 0x3FC26B, 0xFF6FA8][i % 5];
         g.lineStyle(2, 0xffffff, 0.8).lineBetween(0, 12, (i % 2 ? 4 : -4), 30);
